@@ -15,11 +15,11 @@ button,input,textarea,select{font:inherit}button{cursor:pointer;color:inherit}.a
 .section-label{font-size:11px;text-transform:uppercase;letter-spacing:1.2px;color:var(--muted);padding:8px 8px}
 .chat-list{overflow:auto;flex:1}.chat-item{width:100%;display:flex;align-items:center;gap:8px;text-align:left;background:transparent;border:0;border-radius:9px;padding:10px 9px;color:var(--muted);margin:2px 0}.chat-item.active,.chat-item:hover{background:var(--panel2);color:var(--text)}.chat-title{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1}.delete-chat{opacity:0;border:0;background:transparent;color:var(--muted);padding:2px 5px}.chat-item:hover .delete-chat{opacity:1}
 .sidebar-bottom{border-top:1px solid var(--line);padding-top:12px;display:grid;gap:8px}.provider-status{font-size:12px;color:var(--muted);padding:0 5px}
-.main{display:flex;flex-direction:column;min-width:0;min-height:0}.topbar{height:66px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 24px;gap:12px}.top-left{display:flex;align-items:center;gap:12px;min-width:0}.topbar h1{font-size:16px;margin:0;font-weight:650;white-space:nowrap}.model-select{max-width:min(440px,45vw);background:var(--panel2);border:1px solid var(--line);border-radius:8px;color:var(--text);padding:8px}.top-actions{display:flex;gap:8px}
+.main{display:flex;flex-direction:column;min-width:0;min-height:0}.topbar{height:66px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 24px;gap:12px}.top-left{display:flex;align-items:center;gap:12px;min-width:0}.topbar h1{font-size:16px;margin:0;font-weight:650;white-space:nowrap}.model-select{max-width:min(440px,45vw);background:var(--panel2);border:1px solid var(--line);border-radius:8px;color:var(--text);padding:8px}.model-search{width:165px;min-width:90px;background:var(--panel2);border:1px solid var(--line);border-radius:8px;color:var(--text);padding:8px}.top-actions{display:flex;gap:8px}
 .messages{flex:1;overflow:auto;padding:30px 20px 20px}.message-wrap{max-width:850px;margin:0 auto 24px;display:flex;gap:12px;align-items:flex-start}.avatar{width:31px;height:31px;flex:none;border-radius:10px;background:var(--panel2);display:grid;place-items:center;color:#c5bbff;font-size:13px;font-weight:700}.message-wrap.user .avatar{background:#35405a;color:white}.message-content{min-width:0;flex:1}.message-role{font-size:12px;color:var(--muted);margin:2px 0 6px}.message-text{white-space:pre-wrap;overflow-wrap:anywhere}.message-text code{background:#252938;padding:2px 5px;border-radius:4px}.message-text pre{white-space:pre-wrap;background:#0d0f15;border:1px solid var(--line);border-radius:9px;padding:12px;overflow:auto}.message-error{color:#ff9ca5}.welcome{max-width:720px;margin:9vh auto 0;text-align:center;padding:20px}.welcome h2{font-size:32px;letter-spacing:-1px;margin:10px 0}.welcome p{color:var(--muted);margin:0 0 24px}.suggestions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;text-align:left}.suggestion{background:var(--panel);border:1px solid var(--line);padding:14px;border-radius:12px;color:var(--muted);text-align:left}.suggestion:hover{border-color:var(--accent);color:var(--text)}
 .composer-area{padding:12px 20px 20px}.composer{max-width:850px;margin:auto;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:12px;box-shadow:0 8px 35px #0003}.composer textarea{width:100%;resize:none;min-height:54px;max-height:200px;background:transparent;border:0;outline:0;color:var(--text);padding:7px}.composer-bottom{display:flex;align-items:center;justify-content:space-between;padding:4px 3px 0}.hint{font-size:11px;color:var(--muted)}.send{background:var(--accent2);border-color:var(--accent2);padding:8px 15px;font-weight:650}.send:disabled{opacity:.45;cursor:not-allowed}
-.overlay{position:fixed;inset:0;background:#0009;display:none;align-items:center;justify-content:center;padding:18px;z-index:5}.overlay.open{display:flex}.modal{width:min(650px,100%);max-height:90vh;overflow:auto;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:22px;box-shadow:0 20px 70px #0008}.modal-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:15px}.modal h2{font-size:19px;margin:0}.close{background:transparent;border:0;color:var(--muted);font-size:23px}.field{display:grid;gap:6px;margin:13px 0}.field label{font-size:13px;color:#d7d9e2}.field input,.field select,.field textarea{width:100%;background:#10131b;color:var(--text);border:1px solid var(--line);border-radius:8px;padding:10px;outline:none}.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--accent)}.model-tools{display:flex;gap:8px;align-items:center}.model-tools select{flex:1;min-width:0}.model-tools button{white-space:nowrap}.model-status{font-size:12px;color:var(--muted);min-height:18px}.field .optional{color:var(--muted);font-weight:400}.field small,.note{font-size:12px;color:var(--muted)}.provider-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.modal-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:18px}.notice{background:#302a1b;border:1px solid #66542c;color:#f0d99d;padding:11px;border-radius:9px;font-size:12px;margin:12px 0}.empty{color:var(--muted);text-align:center;padding:30px}
-@media(max-width:720px){.app{grid-template-columns:1fr}.sidebar{display:none}.topbar{padding:0 12px}.messages{padding:20px 12px}.composer-area{padding:10px}.topbar h1{display:none}.model-select{max-width:190px}.welcome{margin-top:5vh}.welcome h2{font-size:26px}.suggestions{grid-template-columns:1fr}.provider-grid{grid-template-columns:1fr}}
+.overlay{position:fixed;inset:0;background:#0009;display:none;align-items:center;justify-content:center;padding:18px;z-index:5}.overlay.open{display:flex}.modal{width:min(650px,100%);max-height:90vh;overflow:auto;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:22px;box-shadow:0 20px 70px #0008}.modal-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:15px}.modal h2{font-size:19px;margin:0}.close{background:transparent;border:0;color:var(--muted);font-size:23px}.field{display:grid;gap:6px;margin:13px 0}.field label{font-size:13px;color:#d7d9e2}.field input,.field select,.field textarea{width:100%;background:#10131b;color:var(--text);border:1px solid var(--line);border-radius:8px;padding:10px;outline:none}.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--accent)}.model-search:focus,.model-tools input:focus{border-color:var(--accent);outline:none}.model-tools{display:flex;gap:8px;align-items:center}.model-tools select{flex:1;min-width:0}.model-tools button{white-space:nowrap}.model-status{font-size:12px;color:var(--muted);min-height:18px}.field .optional{color:var(--muted);font-weight:400}.field small,.note{font-size:12px;color:var(--muted)}.provider-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.modal-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:18px}.notice{background:#302a1b;border:1px solid #66542c;color:#f0d99d;padding:11px;border-radius:9px;font-size:12px;margin:12px 0}.empty{color:var(--muted);text-align:center;padding:30px}
+@media(max-width:720px){.app{grid-template-columns:1fr}.sidebar{display:none}.topbar{padding:0 12px}.messages{padding:20px 12px}.composer-area{padding:10px}.topbar h1{display:none}.model-select{max-width:150px}.model-search{width:105px;min-width:75px;padding:7px}.welcome{margin-top:5vh}.welcome h2{font-size:26px}.suggestions{grid-template-columns:1fr}.provider-grid{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -41,7 +41,7 @@ button,input,textarea,select{font:inherit}button{cursor:pointer;color:inherit}.a
  </aside>
  <main class="main">
   <header class="topbar">
-   <div class="top-left"><h1>AI Chat Desk</h1><select class="model-select" id="modelSelect" aria-label="Choose AI model"></select><button class="iconbtn" id="refreshModelsTop" title="Refresh model list">↻</button></div>
+   <div class="top-left"><h1>AI Chat Desk</h1><input class="model-search" id="modelSearch" type="search" placeholder="Search models" aria-label="Search free-tier models"><select class="model-select" id="modelSelect" aria-label="Choose AI model"></select><button class="iconbtn" id="refreshModelsTop" title="Refresh model list">↻</button></div>
    <div class="top-actions"><button class="iconbtn" id="clearCurrent" title="Clear conversation">↺</button><button class="iconbtn" id="settingsTop" title="Settings">⚙</button></div>
   </header>
   <section class="messages" id="messages">
@@ -79,7 +79,7 @@ button,input,textarea,select{font:inherit}button{cursor:pointer;color:inherit}.a
 <div class="overlay" id="aiOverlay">
  <div class="modal">
   <div class="modal-head"><h2 id="aiModalTitle">Add a new AI</h2><button class="close" id="closeAI">×</button></div>
-  <p class="note">Create a named AI connection. Its API key, model, and endpoint are saved in this browser.</p>
+  <p class="note">Create a named AI connection. Its API key, model, and endpoint are saved in this browser. Only models identified as free-tier options are shown.</p>
   <div class="field"><label for="aiName">Display name</label><input id="aiName" placeholder="e.g. My Coding Assistant" maxlength="40"></div>
   <select id="aiType" hidden aria-hidden="true"><option value="openai">OpenAI-compatible API</option><option value="anthropic">Anthropic Messages API</option><option value="gemini">Google Gemini API</option></select>
   <div class="field"><label for="aiProvider">Provider</label><select id="aiProvider">
@@ -89,10 +89,11 @@ button,input,textarea,select{font:inherit}button{cursor:pointer;color:inherit}.a
   </select><small>Choosing a provider fills in its API endpoint automatically. You can change it below.</small></div>
   <div class="field"><label for="aiKey">API key</label><input id="aiKey" type="password" autocomplete="off" placeholder="Paste your API key"></div>
   <div class="field" id="aiEndpointField"><label for="aiEndpoint">API base URL</label><input id="aiEndpoint" placeholder="https://api.example.com/v1"><small>Usually filled automatically for the selected provider.</small></div>
+  <div class="field"><label for="aiModelSearch">Search free-tier models</label><input id="aiModelSearch" type="search" placeholder="Type a model name or ID" autocomplete="off"></div>
   <div class="field"><label for="aiModel">Model <span class="optional">(optional)</span></label>
    <div class="model-tools"><select id="aiModel"><option value="">No model selected yet</option></select><button class="secondary" id="fetchModels" type="button">↻ Load models</button></div>
    <div class="model-status" id="modelStatus">You can save the API key first and load available models later.</div>
-   <input id="aiModelManual" placeholder="Or type a model ID manually (optional)" style="margin-top:7px">
+   <input id="aiModelManual" placeholder="Or type a free-tier model ID manually (optional)" style="margin-top:7px">
   </div>
   <div class="field"><label for="aiSystem">Default system instructions (optional)</label><textarea id="aiSystem" rows="3" placeholder="Tell this AI how you want it to respond..."></textarea></div>
   <div class="field"><label for="aiTemperature">Creativity: <span id="temperatureValue">0.7</span></label><input id="aiTemperature" type="range" min="0" max="2" step="0.1" value="0.7"><small>Lower values are more consistent; higher values are more varied. Some providers may ignore this setting.</small></div>
@@ -187,29 +188,39 @@ function renderMessages(){
  });
  area.scrollTop=area.scrollHeight;
 }
+function isFreeTierModel(providerId,modelId){
+ const provider=String(providerId||"").toLowerCase(),id=String(modelId||"").toLowerCase();
+ if(provider==="openrouter")return id==="openrouter/free"||id.endsWith(":free");
+ if(provider==="gemini")return (id==="gemini-2.5-flash"||(id.startsWith("gemini-2.5-flash-")&&!id.includes("image")))||id.startsWith("gemini-3.1-flash-lite")||id.startsWith("gemma-4");
+ return provider==="groq"||provider==="nvidia";
+}
+function applyModelSearch(selectId,searchId){
+ const select=$(selectId),query=$(searchId)?.value.trim().toLowerCase()||"";
+ [...select.options].forEach(option=>{const group=option.parentElement?.tagName==="OPTGROUP"?option.parentElement.label:"";option.hidden=!!query&&!((option.textContent+" "+group).toLowerCase().includes(query));});
+}
 function renderModels(){
  const select=$("modelSelect"),previous=currentChat();
  select.replaceChildren();
  Object.entries(providers).forEach(([id,p])=>{
   if(!state.keys[id])return;
-  const models=state.providerModels[id]||[];
+  const models=(state.providerModels[id]||[]).filter(m=>isFreeTierModel(id,typeof m==="string"?m:m.id));
   const group=document.createElement("optgroup");group.label=p.label+" · "+(models.length?models.length+" models":"model list not loaded");
   models.forEach(m=>{
    const modelId=typeof m==="string"?m:m.id,label=typeof m==="string"?m:(m.label||m.id);
    const o=document.createElement("option");o.value=selectionValue(id,modelId);o.textContent=label;group.append(o);
   });
-  if(!models.length){const o=document.createElement("option");o.value=id;o.textContent="Refresh model list to discover models";o.disabled=true;group.append(o);}
+  if(!models.length){const o=document.createElement("option");o.value=id;o.textContent="No free-tier models available";o.disabled=true;group.append(o);}
   select.append(group);
  });
  state.ais.forEach(ai=>{
-  const models=ai.models||[];
+  const models=(ai.models||[]).filter(m=>isFreeTierModel(ai.provider||ai.kind,typeof m==="string"?m:m.id));
   const group=document.createElement("optgroup");group.label=ai.name+" · "+(ai.provider||ai.kind)+" · "+models.length+" models";
   models.forEach(m=>{
    const modelId=typeof m==="string"?m:m.id,label=typeof m==="string"?m:(m.label||m.id);
    if(!modelId)return;
    const o=document.createElement("option");o.value=selectionValue(ai.id,modelId);o.textContent=label;group.append(o);
   });
-  if(!models.length){const o=document.createElement("option");o.value=ai.id;o.textContent="No models loaded — refresh catalog";o.disabled=true;group.append(o);}
+  if(!models.length){const o=document.createElement("option");o.value=ai.id;o.textContent="No free-tier models loaded";o.disabled=true;group.append(o);}
   select.append(group);
  });
  if(!select.options.length){
@@ -217,6 +228,7 @@ function renderModels(){
  }
  if(previous)selectChatModel(previous);
  else if(select.options.length)select.selectedIndex=0;
+ applyModelSearch("modelSelect","modelSearch");
 }
 function renderAll(){renderChatList();renderMessages();updateStatus();}
 function updateStatus(){const n=Object.keys(state.keys).filter(k=>state.keys[k]).length+state.ais.filter(ai=>ai.key).length;$("providerStatus").textContent=n+" provider key"+(n===1?"":"s")+" configured";}
@@ -235,7 +247,8 @@ function applyProviderPreset(provider){
  const preset=providerPresets[provider]||providerPresets.custom;
  $("aiEndpoint").value=preset.endpoint;
  $("aiType").value=preset.kind;
- $("aiModel").replaceChildren(new Option("No model selected yet",""));
+ $("aiModel").replaceChildren(new Option("No free-tier models loaded yet",""));
+ $("aiModelSearch").value="";
  $("aiModelManual").value="";
  $("modelStatus").textContent="API key can be saved without selecting a model. Load models whenever you're ready.";
 }
@@ -255,8 +268,10 @@ function openAIEditor(id=null){
  $("aiSystem").value=ai?.system||"";
  $("aiTemperature").value=ai?.temperature??0.7;
  $("temperatureValue").textContent=$("aiTemperature").value;
- $("aiModel").replaceChildren(new Option(ai?.model||"No model selected yet",ai?.model||""));
- (ai?.models||[]).forEach(m=>{const id=typeof m==="string"?m:m.id;const label=typeof m==="string"?m:(m.label||m.id);if(id&&id!==ai?.model)$("aiModel").add(new Option(label,id));});
+ const savedModel=ai?.model&&isFreeTierModel(ai?.provider||ai?.kind,ai.model)?ai.model:"";
+ $("aiModel").replaceChildren(new Option(savedModel||"No free-tier model selected yet",savedModel));
+ $("aiModelSearch").value="";
+ (ai?.models||[]).filter(m=>isFreeTierModel(ai?.provider||ai?.kind,typeof m==="string"?m:m.id)).forEach(m=>{const id=typeof m==="string"?m:m.id;const label=typeof m==="string"?m:(m.label||m.id);if(id&&id!==savedModel)$("aiModel").add(new Option(label,id));});
  $("aiModelManual").value="";
  $("modelStatus").textContent=ai?.model?"Saved model: "+ai.model:"No model selected. You can load models after entering your API key.";
  $("aiOverlay").classList.add("open");
@@ -299,8 +314,10 @@ async function loadAvailableModels(){
   const models=await discoverModels({provider,kind,key,endpoint});
   if(!models.length)throw new Error("The provider returned no models.");
   const select=$("aiModel");select.replaceChildren(new Option("No model selected yet",""));
-  models.forEach(m=>select.add(new Option(m.label,m.id)));
-  $("modelStatus").textContent="Found "+models.length+" models. Save this AI to add all of them to the main model selector.";
+  models.filter(m=>isFreeTierModel(provider,m.id)).forEach(m=>select.add(new Option(m.label,m.id)));
+  const freeModels=models.filter(m=>isFreeTierModel(provider,m.id));
+  applyModelSearch("aiModel","aiModelSearch");
+  $("modelStatus").textContent="Found "+freeModels.length+" free-tier models. Save this AI to add them to the main model selector.";
  }catch(err){
   $("modelStatus").textContent="Could not load models: "+(err.message||String(err))+". You can still save the API key and refresh later.";
  }finally{button.disabled=false;button.textContent="↻ Load models";}
@@ -390,6 +407,8 @@ $("aiProvider").addEventListener("change",()=>applyProviderPreset($("aiProvider"
 $("fetchModels").addEventListener("click",loadAvailableModels);
 $("refreshModelsTop").addEventListener("click",refreshAllModelCatalogs);
 $("aiModel").addEventListener("change",()=>{$("aiModelManual").value="";});
+$("modelSearch").addEventListener("input",()=>applyModelSearch("modelSelect","modelSearch"));
+$("aiModelSearch").addEventListener("input",()=>applyModelSearch("aiModel","aiModelSearch"));
 $("aiTemperature").addEventListener("input",()=>$("temperatureValue").textContent=$("aiTemperature").value);
 $("aiOverlay").addEventListener("click",e=>{if(e.target===$("aiOverlay"))closeAIEditor();});
 $("closeManage").addEventListener("click",()=>$("manageOverlay").classList.remove("open"));
