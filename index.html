@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI Chat Desk</title>
+<style>
+:root{color-scheme:dark;--bg:#101116;--panel:#171922;--panel2:#202330;--line:#2b3040;--text:#f3f4f8;--muted:#a1a7b7;--accent:#8b7cff;--accent2:#6c5ce7;--danger:#ff6b79}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px/1.5 system-ui,-apple-system,Segoe UI,sans-serif;height:100vh;overflow:hidden}
+button,input,textarea,select{font:inherit}button{cursor:pointer;color:inherit}.app{display:grid;grid-template-columns:280px 1fr;height:100vh}
+.sidebar{background:var(--panel);border-right:1px solid var(--line);display:flex;flex-direction:column;min-width:0;padding:18px 14px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:750;font-size:19px;padding:4px 7px 20px}.logo{width:32px;height:32px;border-radius:10px;background:linear-gradient(135deg,#a18bff,#5a49d6);display:grid;place-items:center;font-weight:900}
+.primary,.secondary,.iconbtn,.send{border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--panel2);transition:.15s}.primary{background:var(--accent2);border-color:var(--accent2);font-weight:650}.primary:hover,.send:hover{filter:brightness(1.12)}.secondary:hover,.iconbtn:hover{background:#2a2f40}
+.newchat{width:100%;display:flex;align-items:center;justify-content:center;gap:8px;margin-bottom:18px}
+.section-label{font-size:11px;text-transform:uppercase;letter-spacing:1.2px;color:var(--muted);padding:8px 8px}
+.chat-list{overflow:auto;flex:1}.chat-item{width:100%;display:flex;align-items:center;gap:8px;text-align:left;background:transparent;border:0;border-radius:9px;padding:10px 9px;color:var(--muted);margin:2px 0}.chat-item.active,.chat-item:hover{background:var(--panel2);color:var(--text)}.chat-title{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1}.delete-chat{opacity:0;border:0;background:transparent;color:var(--muted);padding:2px 5px}.chat-item:hover .delete-chat{opacity:1}
+.sidebar-bottom{border-top:1px solid var(--line);padding-top:12px;display:grid;gap:8px}.provider-status{font-size:12px;color:var(--muted);padding:0 5px}
+.main{display:flex;flex-direction:column;min-width:0;min-height:0}.topbar{height:66px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 24px;gap:12px}.top-left{display:flex;align-items:center;gap:12px;min-width:0}.topbar h1{font-size:16px;margin:0;font-weight:650;white-space:nowrap}.model-select{max-width:min(440px,45vw);background:var(--panel2);border:1px solid var(--line);border-radius:8px;color:var(--text);padding:8px}.top-actions{display:flex;gap:8px}
+.messages{flex:1;overflow:auto;padding:30px 20px 20px}.message-wrap{max-width:850px;margin:0 auto 24px;display:flex;gap:12px;align-items:flex-start}.avatar{width:31px;height:31px;flex:none;border-radius:10px;background:var(--panel2);display:grid;place-items:center;color:#c5bbff;font-size:13px;font-weight:700}.message-wrap.user .avatar{background:#35405a;color:white}.message-content{min-width:0;flex:1}.message-role{font-size:12px;color:var(--muted);margin:2px 0 6px}.message-text{white-space:pre-wrap;overflow-wrap:anywhere}.message-text code{background:#252938;padding:2px 5px;border-radius:4px}.message-text pre{white-space:pre-wrap;background:#0d0f15;border:1px solid var(--line);border-radius:9px;padding:12px;overflow:auto}.message-error{color:#ff9ca5}.welcome{max-width:720px;margin:9vh auto 0;text-align:center;padding:20px}.welcome h2{font-size:32px;letter-spacing:-1px;margin:10px 0}.welcome p{color:var(--muted);margin:0 0 24px}.suggestions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;text-align:left}.suggestion{background:var(--panel);border:1px solid var(--line);padding:14px;border-radius:12px;color:var(--muted);text-align:left}.suggestion:hover{border-color:var(--accent);color:var(--text)}
+.composer-area{padding:12px 20px 20px}.composer{max-width:850px;margin:auto;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:12px;box-shadow:0 8px 35px #0003}.composer textarea{width:100%;resize:none;min-height:54px;max-height:200px;background:transparent;border:0;outline:0;color:var(--text);padding:7px}.composer-bottom{display:flex;align-items:center;justify-content:space-between;padding:4px 3px 0}.hint{font-size:11px;color:var(--muted)}.send{background:var(--accent2);border-color:var(--accent2);padding:8px 15px;font-weight:650}.send:disabled{opacity:.45;cursor:not-allowed}
+.overlay{position:fixed;inset:0;background:#0009;display:none;align-items:center;justify-content:center;padding:18px;z-index:5}.overlay.open{display:flex}.modal{width:min(650px,100%);max-height:90vh;overflow:auto;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:22px;box-shadow:0 20px 70px #0008}.modal-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:15px}.modal h2{font-size:19px;margin:0}.close{background:transparent;border:0;color:var(--muted);font-size:23px}.field{display:grid;gap:6px;margin:13px 0}.field label{font-size:13px;color:#d7d9e2}.field input,.field select,.field textarea{width:100%;background:#10131b;color:var(--text);border:1px solid var(--line);border-radius:8px;padding:10px;outline:none}.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--accent)}.model-tools{display:flex;gap:8px;align-items:center}.model-tools select{flex:1;min-width:0}.model-tools button{white-space:nowrap}.model-status{font-size:12px;color:var(--muted);min-height:18px}.field .optional{color:var(--muted);font-weight:400}.field small,.note{font-size:12px;color:var(--muted)}.provider-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.modal-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:18px}.notice{background:#302a1b;border:1px solid #66542c;color:#f0d99d;padding:11px;border-radius:9px;font-size:12px;margin:12px 0}.empty{color:var(--muted);text-align:center;padding:30px}
+@media(max-width:720px){.app{grid-template-columns:1fr}.sidebar{display:none}.topbar{padding:0 12px}.messages{padding:20px 12px}.composer-area{padding:10px}.topbar h1{display:none}.model-select{max-width:190px}.welcome{margin-top:5vh}.welcome h2{font-size:26px}.suggestions{grid-template-columns:1fr}.provider-grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="app">
+ <aside class="sidebar">
+  <div class="brand"><div class="logo">✦</div> AI Chat Desk</div>
+  <button class="primary newchat" id="newChat">＋ New conversation</button>
+  <div class="section-label">Your conversations</div>
+  <div class="chat-list" id="chatList"></div>
+  <div class="sidebar-bottom">
+   <div class="provider-status" id="providerStatus">No API keys configured</div>
+   <button class="primary" id="addAIButton">＋ Add new AI</button>
+   <button class="secondary" id="manageAIButton">✎ Manage my AIs</button>
+   <button class="secondary" id="openSettings">⚙ API settings</button>
+   <button class="secondary" id="exportData">⇩ Export conversations</button>
+   <button class="secondary" id="importData">⇧ Import backup</button>
+   <input type="file" id="importFile" accept="application/json" hidden>
+  </div>
+ </aside>
+ <main class="main">
+  <header class="topbar">
+   <div class="top-left"><h1>AI Chat Desk</h1><select class="model-select" id="modelSelect" aria-label="Choose AI model"></select><button class="iconbtn" id="refreshModelsTop" title="Refresh model list">↻</button></div>
+   <div class="top-actions"><button class="iconbtn" id="clearCurrent" title="Clear conversation">↺</button><button class="iconbtn" id="settingsTop" title="Settings">⚙</button></div>
+  </header>
+  <section class="messages" id="messages">
+   <div class="welcome" id="welcome">
+    <div class="logo" style="margin:auto;width:46px;height:46px;font-size:22px">✦</div>
+    <h2>One place for your AI conversations.</h2>
+    <p>Choose a model, add your API key, and start chatting. Your chats and settings stay in this browser.</p>
+    <div class="suggestions">
+     <button class="suggestion" data-prompt="Help me brainstorm a creative project.">✧ Brainstorm a creative project</button>
+     <button class="suggestion" data-prompt="Explain a difficult topic in simple steps.">▤ Explain a difficult topic</button>
+     <button class="suggestion" data-prompt="Help me write and improve a piece of code.">⌘ Help me with code</button>
+     <button class="suggestion" data-prompt="Make me a practical plan for learning a new skill.">◷ Plan a learning goal</button>
+    </div>
+   </div>
+  </section>
+  <div class="composer-area"><div class="composer">
+   <textarea id="prompt" placeholder="Message your AI..." rows="2"></textarea>
+   <div class="composer-bottom"><span class="hint">Enter to send · Shift + Enter for a new line</span><button class="send" id="sendBtn">Send ↑</button></div>
+  </div></div>
+ </main>
+</div>
+
+<div class="overlay" id="settingsOverlay">
+ <div class="modal">
+  <div class="modal-head"><h2>API settings</h2><button class="close" id="closeSettings">×</button></div>
+  <p class="note">Add keys for the providers you want to use. Keys are saved in this browser's local storage and are sent only to the provider you select.</p>
+  <div class="notice"><b>Privacy note:</b> Local storage is not encrypted. Anyone who can use this browser profile may be able to access saved keys. For stronger security, use a private device/profile and remove keys when finished. Direct browser API calls may be blocked by provider CORS policies.</div>
+  <div class="provider-grid" id="providerFields"></div>
+  <div class="field"><label for="customBase">Custom OpenAI-compatible API base URL (optional)</label><input id="customBase" placeholder="https://your-provider.example/v1"><small>Use only an endpoint you trust. Do not include your API key in this URL.</small></div>
+  <div class="field"><label for="customModel">Custom model name</label><input id="customModel" placeholder="model-name"></div>
+  <div class="modal-actions"><button class="secondary" id="cancelSettings">Cancel</button><button class="primary" id="saveSettings">Save settings</button></div>
+ </div>
+</div>
+
+<div class="overlay" id="aiOverlay">
+ <div class="modal">
+  <div class="modal-head"><h2 id="aiModalTitle">Add a new AI</h2><button class="close" id="closeAI">×</button></div>
+  <p class="note">Create a named AI connection. Its API key, model, and endpoint are saved in this browser.</p>
+  <div class="field"><label for="aiName">Display name</label><input id="aiName" placeholder="e.g. My Coding Assistant" maxlength="40"></div>
+  <select id="aiType" hidden aria-hidden="true"><option value="openai">OpenAI-compatible API</option><option value="anthropic">Anthropic Messages API</option><option value="gemini">Google Gemini API</option></select>
+  <div class="field"><label for="aiProvider">Provider</label><select id="aiProvider">
+   <option value="openai">OpenAI</option><option value="anthropic">Anthropic</option><option value="gemini">Gemini AI Studio</option>
+   <option value="openrouter">OpenRouter</option><option value="groq">GroqCloud</option><option value="nvidia">NVIDIA NIM</option>
+   <option value="aiml">AI/ML API</option><option value="custom">Other OpenAI-compatible provider</option>
+  </select><small>Choosing a provider fills in its API endpoint automatically. You can change it below.</small></div>
+  <div class="field"><label for="aiKey">API key</label><input id="aiKey" type="password" autocomplete="off" placeholder="Paste your API key"></div>
+  <div class="field" id="aiEndpointField"><label for="aiEndpoint">API base URL</label><input id="aiEndpoint" placeholder="https://api.example.com/v1"><small>Usually filled automatically for the selected provider.</small></div>
+  <div class="field"><label for="aiModel">Model <span class="optional">(optional)</span></label>
+   <div class="model-tools"><select id="aiModel"><option value="">No model selected yet</option></select><button class="secondary" id="fetchModels" type="button">↻ Load models</button></div>
+   <div class="model-status" id="modelStatus">You can save the API key first and load available models later.</div>
+   <input id="aiModelManual" placeholder="Or type a model ID manually (optional)" style="margin-top:7px">
+  </div>
+  <div class="field"><label for="aiSystem">Default system instructions (optional)</label><textarea id="aiSystem" rows="3" placeholder="Tell this AI how you want it to respond..."></textarea></div>
+  <div class="field"><label for="aiTemperature">Creativity: <span id="temperatureValue">0.7</span></label><input id="aiTemperature" type="range" min="0" max="2" step="0.1" value="0.7"><small>Lower values are more consistent; higher values are more varied. Some providers may ignore this setting.</small></div>
+  <div class="modal-actions"><button class="secondary" id="cancelAI">Cancel</button><button class="primary" id="saveAI">Save AI</button></div>
+ </div>
+</div>
+
+<div class="overlay" id="manageOverlay">
+ <div class="modal">
+  <div class="modal-head"><h2>Manage your AIs</h2><button class="close" id="closeManage">×</button></div>
+  <div id="aiProfilesList"></div>
+  <div class="modal-actions"><button class="primary" id="manageAddAI">＋ Add new AI</button></div>
+ </div>
+</div>
+
+<script>
+(() => {
+"use strict";
+const $ = id => document.getElementById(id);
+const STORAGE = "aiChatDesk_v1";
+const providers = {
+ openai:{label:"OpenAI",keyLabel:"OpenAI API key",placeholder:"sk-...",model:"gpt-4o-mini",kind:"openai"},
+ anthropic:{label:"Anthropic",keyLabel:"Anthropic API key",placeholder:"sk-ant-...",model:"claude-3-5-haiku-latest",kind:"anthropic"},
+ gemini:{label:"Gemini AI Studio",keyLabel:"Gemini AI Studio API key",placeholder:"AIza...",model:"gemini-2.0-flash",kind:"gemini"},
+ groq:{label:"GroqCloud",keyLabel:"GroqCloud API key",placeholder:"gsk_...",model:"llama-3.3-70b-versatile",kind:"openai",base:"https://api.groq.com/openai/v1"},
+ openrouter:{label:"OpenRouter",keyLabel:"OpenRouter API key",placeholder:"sk-or-...",model:"openai/gpt-4o-mini",kind:"openai",base:"https://openrouter.ai/api/v1"},
+ nvidia:{label:"NVIDIA NIM",keyLabel:"NVIDIA NIM API key",placeholder:"nvapi-...",model:"meta/llama-3.3-70b-instruct",kind:"openai",base:"https://integrate.api.nvidia.com/v1"},
+ aiml:{label:"AI/ML API",keyLabel:"AI/ML API key",placeholder:"Paste your AI/ML API key",model:"gpt-4o-mini",kind:"openai",base:"https://api.aimlapi.com/v1"}
+};
+let state = loadState();
+let activeId = state.activeId || null;
+let busy = false;
+
+function loadState(){
+ try{
+  const parsed=JSON.parse(localStorage.getItem(STORAGE)||"{}");
+  return {keys:parsed.keys||{},providerModels:parsed.providerModels||{},customBase:parsed.customBase||"",customModel:parsed.customModel||"",ais:Array.isArray(parsed.ais)?parsed.ais:[],chats:Array.isArray(parsed.chats)?parsed.chats:[],activeId:parsed.activeId||null};
+ }catch(e){return {keys:{},providerModels:{},customBase:"",customModel:"",ais:[],chats:[],activeId:null};}
+}
+function persist(){try{state.activeId=activeId;localStorage.setItem(STORAGE,JSON.stringify(state));}catch(e){alert("Could not save to local storage. Your browser storage may be full or disabled.");}}
+function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,8);}
+function currentChat(){return state.chats.find(c=>c.id===activeId)||null;}
+function selectedModel(){return $("modelSelect").value||"openai";}
+function parseSelection(value){
+ const i=value.indexOf("::");
+ return i<0?{provider:value,model:""}:{provider:value.slice(0,i),model:decodeURIComponent(value.slice(i+2))};
+}
+function selectionValue(provider,model=""){return model?provider+"::"+encodeURIComponent(model):provider;}
+function selectChatModel(chat){
+ const value=selectionValue(chat.provider||"openai",chat.model||"");
+ const select=$("modelSelect");
+ if([...select.options].some(o=>o.value===value))select.value=value;
+ else if([...select.options].some(o=>o.value===chat.provider))select.value=chat.provider;
+}
+function getAI(id){return state.ais.find(x=>x.id===id)||null;}
+function modelLabel(id){const p=providers[id];if(p)return p.label;const custom=getAI(id);return custom?custom.name:"AI";}
+function createChat(){
+ const chosen=parseSelection(selectedModel());
+ const c={id:uid(),title:"New conversation",provider:chosen.provider,model:chosen.model||"",messages:[],created:Date.now()};
+ state.chats.unshift(c);activeId=c.id;persist();renderAll();
+}
+function renderChatList(){
+ const el=$("chatList");el.replaceChildren();
+ if(!state.chats.length){const p=document.createElement("div");p.className="empty";p.textContent="No conversations yet";el.append(p);return;}
+ state.chats.forEach(c=>{
+  const b=document.createElement("button");b.className="chat-item"+(c.id===activeId?" active":"");
+  const title=document.createElement("span");title.className="chat-title";title.textContent=c.title||"New conversation";title.title="Double-click to rename";title.addEventListener("dblclick",e=>{e.stopPropagation();const next=prompt("Rename conversation:",c.title||"New conversation");if(next&&next.trim()){c.title=next.trim().slice(0,80);persist();renderChatList();}});
+  const del=document.createElement("span");del.className="delete-chat";del.textContent="×";del.title="Delete conversation";
+  del.addEventListener("click",e=>{e.stopPropagation();if(confirm("Delete this conversation?")){state.chats=state.chats.filter(x=>x.id!==c.id);if(activeId===c.id)activeId=state.chats[0]?.id||null;persist();renderAll();}});
+  b.append("▤ ",title,del);b.addEventListener("click",()=>{activeId=c.id;persist();renderModels();selectChatModel(c);renderAll();});el.append(b);
+ });
+}
+function renderMessages(){
+ const area=$("messages");area.replaceChildren();const chat=currentChat();
+ if(!chat||!chat.messages.length){
+  const welcome=document.createElement("div");welcome.className="welcome";
+  const logo=document.createElement("div");logo.className="logo";logo.style.cssText="margin:auto;width:46px;height:46px;font-size:22px";logo.textContent="✦";
+  const h=document.createElement("h2");h.textContent="One place for your AI conversations.";
+  const p=document.createElement("p");p.textContent="Choose a model, add your API key, and start chatting. Your chats and settings stay in this browser.";
+  const grid=document.createElement("div");grid.className="suggestions";
+  [["✧ Brainstorm a creative project","Help me brainstorm a creative project."],["▤ Explain a difficult topic","Explain a difficult topic in simple steps."],["⌘ Help me with code","Help me write and improve a piece of code."],["◷ Plan a learning goal","Make me a practical plan for learning a new skill."]].forEach(([label,prompt])=>{const b=document.createElement("button");b.className="suggestion";b.textContent=label;b.addEventListener("click",()=>{$("prompt").value=prompt;$("prompt").focus();});grid.append(b);});
+  welcome.append(logo,h,p,grid);area.append(welcome);return;
+ }
+ chat.messages.forEach(m=>{
+  const wrap=document.createElement("div");wrap.className="message-wrap "+m.role;
+  const av=document.createElement("div");av.className="avatar";av.textContent=m.role==="user"?"You":"AI";
+  const content=document.createElement("div");content.className="message-content";
+  const role=document.createElement("div");role.className="message-role";role.textContent=m.role==="user"?"You":(modelLabel(chat.provider)+(chat.model?" · "+chat.model:""));
+  if(m.role==="assistant"){const copy=document.createElement("button");copy.className="iconbtn";copy.style.cssText="float:right;padding:2px 7px;font-size:11px";copy.textContent="Copy";copy.addEventListener("click",()=>navigator.clipboard?.writeText(m.content).then(()=>{copy.textContent="Copied";setTimeout(()=>copy.textContent="Copy",1200);}).catch(()=>alert("Clipboard access was blocked by your browser.")));role.append(copy);}
+  const body=document.createElement("div");body.className="message-text"+(m.error?" message-error":"");body.textContent=m.content;
+  content.append(role,body);wrap.append(av,content);area.append(wrap);
+ });
+ area.scrollTop=area.scrollHeight;
+}
+function renderModels(){
+ const select=$("modelSelect"),previous=currentChat();
+ select.replaceChildren();
+ Object.entries(providers).forEach(([id,p])=>{
+  if(!state.keys[id])return;
+  const models=state.providerModels[id]||[];
+  const group=document.createElement("optgroup");group.label=p.label+" · "+(models.length?models.length+" models":"model list not loaded");
+  models.forEach(m=>{
+   const modelId=typeof m==="string"?m:m.id,label=typeof m==="string"?m:(m.label||m.id);
+   const o=document.createElement("option");o.value=selectionValue(id,modelId);o.textContent=label;group.append(o);
+  });
+  if(!models.length){const o=document.createElement("option");o.value=id;o.textContent="Refresh model list to discover models";o.disabled=true;group.append(o);}
+  select.append(group);
+ });
+ state.ais.forEach(ai=>{
+  const models=ai.models||[];
+  const group=document.createElement("optgroup");group.label=ai.name+" · "+(ai.provider||ai.kind)+" · "+models.length+" models";
+  models.forEach(m=>{
+   const modelId=typeof m==="string"?m:m.id,label=typeof m==="string"?m:(m.label||m.id);
+   if(!modelId)return;
+   const o=document.createElement("option");o.value=selectionValue(ai.id,modelId);o.textContent=label;group.append(o);
+  });
+  if(!models.length){const o=document.createElement("option");o.value=ai.id;o.textContent="No models loaded — refresh catalog";o.disabled=true;group.append(o);}
+  select.append(group);
+ });
+ if(!select.options.length){
+  const o=document.createElement("option");o.value="";o.textContent="Add API keys to discover models";select.append(o);
+ }
+ if(previous)selectChatModel(previous);
+ else if(select.options.length)select.selectedIndex=0;
+}
+function renderAll(){renderChatList();renderMessages();updateStatus();}
+function updateStatus(){const n=Object.keys(state.keys).filter(k=>state.keys[k]).length+state.ais.filter(ai=>ai.key).length;$("providerStatus").textContent=n+" provider key"+(n===1?"":"s")+" configured";}
+let editingAIId=null;
+const providerPresets={
+ openai:{kind:"openai",endpoint:"https://api.openai.com/v1",model:"gpt-4o-mini"},
+ anthropic:{kind:"anthropic",endpoint:"https://api.anthropic.com",model:""},
+ gemini:{kind:"gemini",endpoint:"https://generativelanguage.googleapis.com",model:""},
+ openrouter:{kind:"openai",endpoint:"https://openrouter.ai/api/v1",model:""},
+ groq:{kind:"openai",endpoint:"https://api.groq.com/openai/v1",model:""},
+ nvidia:{kind:"openai",endpoint:"https://integrate.api.nvidia.com/v1",model:""},
+ aiml:{kind:"openai",endpoint:"https://api.aimlapi.com/v1",model:""},
+ custom:{kind:"openai",endpoint:"",model:""}
+};
+function applyProviderPreset(provider){
+ const preset=providerPresets[provider]||providerPresets.custom;
+ $("aiEndpoint").value=preset.endpoint;
+ $("aiType").value=preset.kind;
+ $("aiModel").replaceChildren(new Option("No model selected yet",""));
+ $("aiModelManual").value="";
+ $("modelStatus").textContent="API key can be saved without selecting a model. Load models whenever you're ready.";
+}
+function getSelectedModel(){
+ return $("aiModelManual").value.trim()||$("aiModel").value||"";
+}
+function openAIEditor(id=null){
+ editingAIId=id;
+ const ai=id?getAI(id):null;
+ $("aiModalTitle").textContent=ai?"Edit AI":"Add a new AI";
+ $("saveAI").textContent=ai?"Save changes":"Save AI";
+ $("aiName").value=ai?.name||"";
+ $("aiProvider").value=ai?.provider||"openai";
+ $("aiType").value=ai?.kind||providerPresets[$("aiProvider").value].kind;
+ $("aiEndpoint").value=ai?.endpoint||providerPresets[$("aiProvider").value].endpoint;
+ $("aiKey").value=ai?.key||"";
+ $("aiSystem").value=ai?.system||"";
+ $("aiTemperature").value=ai?.temperature??0.7;
+ $("temperatureValue").textContent=$("aiTemperature").value;
+ $("aiModel").replaceChildren(new Option(ai?.model||"No model selected yet",ai?.model||""));
+ (ai?.models||[]).forEach(m=>{const id=typeof m==="string"?m:m.id;const label=typeof m==="string"?m:(m.label||m.id);if(id&&id!==ai?.model)$("aiModel").add(new Option(label,id));});
+ $("aiModelManual").value="";
+ $("modelStatus").textContent=ai?.model?"Saved model: "+ai.model:"No model selected. You can load models after entering your API key.";
+ $("aiOverlay").classList.add("open");
+}
+function closeAIEditor(){$("aiOverlay").classList.remove("open");editingAIId=null;}
+async function discoverModels(config){
+ const response=await fetch('/api/models',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(config)});
+ const data=await response.json();
+ if(!response.ok)throw new Error(data.error||'Model discovery failed (HTTP '+response.status+').');
+ return Array.isArray(data.models)?data.models:[];
+}
+async function refreshAllModelCatalogs(){
+ const button=$("refreshModelsTop");if(button){button.disabled=true;button.textContent="…";}
+ const status=$("providerStatus");const old=status.textContent;status.textContent="Discovering models from all saved API keys…";
+ let success=0,failures=[];
+ for(const [id,p] of Object.entries(providers)){
+  const key=state.keys[id];if(!key)continue;
+  try{
+   const defaultEndpoint=p.kind==="gemini"?"https://generativelanguage.googleapis.com":p.kind==="anthropic"?"https://api.anthropic.com":"https://api.openai.com/v1";
+   const models=await discoverModels({provider:id,kind:p.kind,key,endpoint:p.base||defaultEndpoint});
+   state.providerModels[id]=models;success++;
+  }catch(e){failures.push(p.label+": "+e.message);}
+ }
+ for(const ai of state.ais){
+  if(!ai.key)continue;
+  try{ai.models=await discoverModels({provider:ai.provider||"custom",kind:ai.kind,key:ai.key,endpoint:ai.endpoint||(ai.kind==="anthropic"?"https://api.anthropic.com":ai.kind==="gemini"?"https://generativelanguage.googleapis.com":"")});success++;}
+  catch(e){failures.push(ai.name+": "+e.message);}
+ }
+ persist();renderModels();updateStatus();
+ if(button){button.disabled=false;button.textContent="↻";}
+ if(failures.length)status.textContent="Updated "+success+" connections; "+failures.length+" failed: "+failures.join(" | ");
+ else status.textContent="Model catalogs refreshed for "+success+" API connections.";
+}
+async function loadAvailableModels(){
+ const provider=$("aiProvider").value,kind=$("aiType").value,key=$("aiKey").value.trim(),endpoint=$("aiEndpoint").value.trim().replace(/\/+$/,"");
+ if(!key){$("modelStatus").textContent="Enter an API key first.";return;}
+ if(kind==="openai"&&!endpoint){$("modelStatus").textContent="Enter the API base URL first.";return;}
+ const button=$("fetchModels");button.disabled=true;button.textContent="Loading…";$("modelStatus").textContent="Retrieving all models from this API key…";
+ try{
+  const models=await discoverModels({provider,kind,key,endpoint});
+  if(!models.length)throw new Error("The provider returned no models.");
+  const select=$("aiModel");select.replaceChildren(new Option("No model selected yet",""));
+  models.forEach(m=>select.add(new Option(m.label,m.id)));
+  $("modelStatus").textContent="Found "+models.length+" models. Save this AI to add all of them to the main model selector.";
+ }catch(err){
+  $("modelStatus").textContent="Could not load models: "+(err.message||String(err))+". You can still save the API key and refresh later.";
+ }finally{button.disabled=false;button.textContent="↻ Load models";}
+}
+function saveAIProfile(){
+ const name=$("aiName").value.trim(),provider=$("aiProvider").value,kind=$("aiType").value,model=getSelectedModel(),key=$("aiKey").value.trim(),endpoint=$("aiEndpoint").value.trim().replace(/\/+$/,"");
+ if(!name||!key){alert("Please enter a display name and API key. A model is optional.");return;}
+ if(kind==="openai"&&!endpoint){alert("Please enter the API base URL for this provider.");return;}
+ const models=[...$("aiModel").options].filter(o=>o.value).map(o=>({id:o.value,label:o.textContent}));
+ const previous=editingAIId?getAI(editingAIId):null;
+ const item={id:editingAIId||("ai_"+uid()),name,provider,kind,model,key,endpoint,models:models.length?models:(previous?.models||[]),system:$("aiSystem").value.trim(),temperature:Number($("aiTemperature").value)};
+ if(editingAIId){const i=state.ais.findIndex(x=>x.id===editingAIId);if(i>=0)state.ais[i]=item;}
+ else state.ais.push(item);
+ const selected=item.id;persist();renderModels();
+ if(item.model){$("modelSelect").value=selectionValue(selected,item.model);if(currentChat()){currentChat().provider=selected;currentChat().model=item.model;persist();}}
+ else if(currentChat()){currentChat().provider=selected;currentChat().model="";persist();}
+ closeAIEditor();renderAll();refreshAllModelCatalogs();
+}
+function openManageAIs(){
+ const list=$("aiProfilesList");list.replaceChildren();
+ if(!state.ais.length){const p=document.createElement("p");p.className="note";p.textContent="You have not added any custom AIs yet.";list.append(p);}
+ state.ais.forEach(ai=>{
+  const row=document.createElement("div");row.style.cssText="display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)";
+  const info=document.createElement("div");const name=document.createElement("b");name.textContent=ai.name;const details=document.createElement("div");details.className="note";details.textContent=(ai.model||"No model selected")+" · "+(ai.provider||ai.kind);info.append(name,details);
+  const actions=document.createElement("div");actions.style.cssText="display:flex;gap:6px";
+  const edit=document.createElement("button");edit.className="secondary";edit.textContent="Edit";edit.addEventListener("click",()=>{ $("manageOverlay").classList.remove("open");openAIEditor(ai.id);});
+  const del=document.createElement("button");del.className="secondary";del.textContent="Delete";del.addEventListener("click",()=>{if(confirm("Delete "+ai.name+"? Existing conversations will remain, but this AI connection will no longer be available.")){state.ais=state.ais.filter(x=>x.id!==ai.id);state.chats.forEach(c=>{if(c.provider===ai.id)c.provider="openai";});persist();renderModels();renderAll();openManageAIs();}});
+  actions.append(edit,del);row.append(info,actions);list.append(row);
+ });
+ $("manageOverlay").classList.add("open");
+}
+function settingsOpen(){
+ const box=$("providerFields");box.replaceChildren();
+ Object.entries(providers).forEach(([id,p])=>{
+  const wrap=document.createElement("div");wrap.className="field";
+  const label=document.createElement("label");label.htmlFor="key_"+id;label.textContent=p.keyLabel;
+  const input=document.createElement("input");input.id="key_"+id;input.type="password";input.autocomplete="off";input.placeholder=p.placeholder;input.value=state.keys[id]||"";
+  wrap.append(label,input);box.append(wrap);
+ });
+ $("customBase").value=state.customBase;$("customModel").value=state.customModel;
+ $("settingsOverlay").classList.add("open");
+}
+function settingsClose(){$("settingsOverlay").classList.remove("open");}
+function saveSettings(){
+ Object.keys(providers).forEach(id=>{const v=$("key_"+id).value.trim();if(v)state.keys[id]=v;else delete state.keys[id];});
+ state.customBase=$("customBase").value.trim().replace(/\/+$/,"");state.customModel=$("customModel").value.trim();
+ persist();settingsClose();updateStatus();renderModels();refreshAllModelCatalogs();
+}
+function apiConfig(id){
+ const custom=getAI(id);
+ if(custom)return {provider:custom.provider||"custom",key:custom.key,endpoint:custom.endpoint,model:custom.model,kind:custom.kind,system:custom.system||"",temperature:Number(custom.temperature??0.7)};
+ if(id==="custom")return {provider:"custom",key:state.keys.custom||"",endpoint:state.customBase,model:state.customModel||"",kind:"openai",temperature:0.7};
+ const p=providers[id];const endpoint=p.base||(p.kind==="gemini"?"https://generativelanguage.googleapis.com":p.kind==="anthropic"?"https://api.anthropic.com":"https://api.openai.com/v1");return {provider:id,key:state.keys[id]||"",endpoint,model:p.model,kind:p.kind,temperature:0.7};
+}
+function toOpenAIMessages(messages){return messages.map(m=>({role:m.role,content:m.content}));}
+async function requestAI(chat){
+ const cfg=apiConfig(chat.provider);
+ if(chat.model)cfg.model=chat.model;
+ if(!cfg.key)throw new Error("No API key saved for "+modelLabel(chat.provider)+". Open API settings and add one.");
+ if(!cfg.model)throw new Error("No model is selected for "+modelLabel(chat.provider)+". Select a model from the top dropdown.");
+ if(!cfg.endpoint)throw new Error("Add an API endpoint for this connection.");
+ const history=chat.messages.filter(m=>!m.error);
+ if(cfg.system)history.unshift({role:"system",content:cfg.system});
+ const response=await fetch('/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({provider:cfg.provider,kind:cfg.kind,key:cfg.key,endpoint:cfg.endpoint,model:cfg.model,messages:history,temperature:cfg.temperature??0.7})});
+ const data=await response.json();
+ if(!response.ok)throw new Error(data.error||"Chat request failed (HTTP "+response.status+").");
+ return data.text||"(No text response)";
+}
+async function send(){
+ if(busy)return;const text=$("prompt").value.trim();if(!text)return;
+ if(!currentChat())createChat();
+ const chat=currentChat();const chosen=parseSelection(selectedModel());chat.provider=chosen.provider;chat.model=chosen.model||chat.model||"";
+ chat.messages.push({role:"user",content:text});if(chat.messages.length===1)chat.title=text.slice(0,42)+(text.length>42?"…":"");
+ $("prompt").value="";busy=true;$("sendBtn").disabled=true;$("sendBtn").textContent="Thinking…";persist();renderAll();
+ try{const answer=await requestAI(chat);chat.messages.push({role:"assistant",content:answer});}
+ catch(err){chat.messages.push({role:"assistant",content:"Error: "+(err.message||String(err)),error:true});}
+ finally{busy=false;$("sendBtn").disabled=false;$("sendBtn").textContent="Send ↑";persist();renderAll();}
+}
+$("newChat").addEventListener("click",createChat);
+$("openSettings").addEventListener("click",settingsOpen);$("settingsTop").addEventListener("click",settingsOpen);
+$("closeSettings").addEventListener("click",settingsClose);$("cancelSettings").addEventListener("click",settingsClose);$("saveSettings").addEventListener("click",saveSettings);
+$("addAIButton").addEventListener("click",()=>openAIEditor());
+$("manageAIButton").addEventListener("click",openManageAIs);
+$("manageAddAI").addEventListener("click",()=>{$("manageOverlay").classList.remove("open");openAIEditor();});
+$("closeAI").addEventListener("click",closeAIEditor);$("cancelAI").addEventListener("click",closeAIEditor);$("saveAI").addEventListener("click",saveAIProfile);
+$("aiProvider").addEventListener("change",()=>applyProviderPreset($("aiProvider").value));
+$("fetchModels").addEventListener("click",loadAvailableModels);
+$("refreshModelsTop").addEventListener("click",refreshAllModelCatalogs);
+$("aiModel").addEventListener("change",()=>{$("aiModelManual").value="";});
+$("aiTemperature").addEventListener("input",()=>$("temperatureValue").textContent=$("aiTemperature").value);
+$("aiOverlay").addEventListener("click",e=>{if(e.target===$("aiOverlay"))closeAIEditor();});
+$("closeManage").addEventListener("click",()=>$("manageOverlay").classList.remove("open"));
+$("manageOverlay").addEventListener("click",e=>{if(e.target===$("manageOverlay"))$("manageOverlay").classList.remove("open");});
+$("settingsOverlay").addEventListener("click",e=>{if(e.target===$("settingsOverlay"))settingsClose();});
+$("sendBtn").addEventListener("click",send);
+$("prompt").addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();send();}});
+$("modelSelect").addEventListener("change",()=>{const c=currentChat();if(c){const chosen=parseSelection(selectedModel());c.provider=chosen.provider;c.model=chosen.model||"";persist();renderMessages();}});
+$("clearCurrent").addEventListener("click",()=>{const c=currentChat();if(c&&confirm("Clear all messages in this conversation?")){c.messages=[];c.title="New conversation";persist();renderAll();}});
+$("exportData").addEventListener("click",()=>{const blob=new Blob([JSON.stringify({chats:state.chats,ais:state.ais,exportedAt:new Date().toISOString()},null,2)],{type:"application/json"});const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="ai-chat-backup.json";a.click();URL.revokeObjectURL(a.href);});
+$("importData").addEventListener("click",()=>$("importFile").click());
+$("importFile").addEventListener("change",async e=>{const file=e.target.files?.[0];if(!file)return;try{const data=JSON.parse(await file.text());if(!Array.isArray(data.chats))throw new Error("This file does not contain a valid conversation backup.");if(!confirm("Import "+data.chats.length+" conversations? They will be added to your existing chats."))return;state.chats=[...data.chats,...state.chats];if(Array.isArray(data.ais)){const known=new Set(state.ais.map(x=>x.id));state.ais.push(...data.ais.filter(x=>!known.has(x.id)));}activeId=state.chats[0]?.id||null;persist();renderModels();renderAll();alert("Backup imported.");}catch(err){alert("Could not import backup: "+err.message);}finally{e.target.value="";}});
+if(!activeId&&state.chats.length)activeId=state.chats[0].id;
+renderModels();if(currentChat())selectChatModel(currentChat());renderAll();
+const hasSavedConnections=Object.values(state.keys).some(Boolean)||state.ais.some(ai=>ai.key);
+const missingCatalog=Object.entries(providers).some(([id])=>state.keys[id]&&!(state.providerModels[id]||[]).length)||state.ais.some(ai=>ai.key&&!(ai.models||[]).length);
+if(hasSavedConnections&&missingCatalog)refreshAllModelCatalogs();
+})();
+</script>
+</body>
+</html>
