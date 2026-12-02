@@ -191,7 +191,10 @@ function renderMessages(){
 function isFreeTierModel(providerId,modelId){
  const provider=String(providerId||"").toLowerCase(),id=String(modelId||"").toLowerCase();
  if(provider==="openrouter")return id==="openrouter/free"||id.endsWith(":free");
- if(provider==="gemini")return (id==="gemini-2.5-flash"||(id.startsWith("gemini-2.5-flash-")&&!id.includes("image")))||id.startsWith("gemini-3.1-flash-lite")||id.startsWith("gemma-4");
+ if(provider==="gemini"){
+  const freePrefixes=["gemini-2.5-flash","gemini-3-flash","gemini-3.1-flash-lite","gemini-3.5-flash","gemini-3.6-flash","gemini-3.8-flash","gemini-4-hydrogen","gemini-robotics-er-2","gemma-4"];
+  return !id.includes("-image")&&freePrefixes.some(prefix=>id===prefix||id.startsWith(prefix+"-"));
+ }
  return provider==="groq"||provider==="nvidia";
 }
 function applyModelSearch(selectId,searchId){
