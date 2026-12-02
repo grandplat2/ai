@@ -200,13 +200,13 @@ function isFreeTierModel(providerId,modelId){
 function estimateModelIntelligence(entry){
  const name=(entry.id+" "+entry.label).toLowerCase();
  let score=58;
- if(/\\b(pro|opus|ultra|reasoner|reasoning|r1|max)\\b/.test(name))score=94;
- else if(/\\b(sonnet|large|405b|235b|120b|110b|100b|90b|80b|72b|70b|65b|40b|32b|30b|27b|24b)\\b/.test(name))score=82;
- else if(/flash-lite|flashlite|\\b(lite|mini|haiku|nano|small)\\b/.test(name))score=43;
- else if(/flash|\\bmedium\\b/.test(name))score=65;
- const version=name.match(/gemini[- ](\\d+(?:\\.\\d+)?)/);
+ if(/\b(pro|opus|ultra|reasoner|reasoning|r1|max)\b/.test(name))score=94;
+ else if(/\b(sonnet|large|405b|235b|120b|110b|100b|90b|80b|72b|70b|65b|40b|32b|30b|27b|24b)\b/.test(name))score=82;
+ else if(/flash-lite|flashlite|\b(lite|mini|haiku|nano|small)\b/.test(name))score=43;
+ else if(/flash|\bmedium\b/.test(name))score=65;
+ const version=name.match(/gemini[- ](\d+(?:\.\d+)?)/);
  if(version)score+=Math.min(Number(version[1]),9)*1.2;
- const size=name.match(/\\b(\\d{1,3})b\\b/);
+ const size=name.match(/\b(\d{1,3})b\b/);
  if(size)score+=Math.min(Number(size[1]),100)/20;
  return score;
 }
@@ -271,7 +271,6 @@ function renderModels(){
  }
  if(previous)selectChatModel(previous);
  else if(select.options.length)select.selectedIndex=0;
- renderModelResults();
  $("modelSort").value=state.modelSort||"provider";
  renderModelResults();
 }
