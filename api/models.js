@@ -4,8 +4,20 @@ function isFreeTierModel(provider, model) {
   const id = String(model || '').toLowerCase();
   switch (String(provider || '').toLowerCase()) {
     case 'openrouter': return id === 'openrouter/free' || id.endsWith(':free');
-    case 'gemini':
-      return (id === 'gemini-2.5-flash' || (id.startsWith('gemini-2.5-flash-') && !id.includes('image'))) || id.startsWith('gemini-3.1-flash-lite') || id.startsWith('gemma-4');
+    case 'gemini': {
+      const freePrefixes = [
+        'gemini-2.5-flash',
+        'gemini-3-flash',
+        'gemini-3.1-flash-lite',
+        'gemini-3.5-flash',
+        'gemini-3.6-flash',
+        'gemini-3.8-flash',
+        'gemini-4-hydrogen',
+        'gemini-robotics-er-2',
+        'gemma-4'
+      ];
+      return !id.includes('-image') && freePrefixes.some(prefix => id === prefix || id.startsWith(prefix + '-'));
+    }
     case 'groq':
     case 'nvidia': return true;
     default: return false;
