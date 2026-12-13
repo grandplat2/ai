@@ -58,7 +58,7 @@ button,input,textarea,select{font:inherit}button{cursor:pointer;color:inherit}.a
    </div>
   </section>
   <div class="composer-area"><div class="composer">
-   <div class="composer-controls"><span class="composer-model" id="composerModel" aria-live="polite">No model selected</span><label class="effort-control" for="modelEffort">Effort <select class="effort-select" id="modelEffort" aria-label="Model reasoning effort"><option value="minimal">Minimal</option><option value="low">Low</option><option value="medium">Medium</option><option value="high">High</option><option value="xhigh">Extra high</option></select></label></div>
+   <div class="composer-controls"><span class="composer-model" id="composerModel" aria-live="polite">No model selected</span><label class="effort-control" for="modelEffort">Effort <select class="effort-select" id="modelEffort" aria-label="Model reasoning effort"><option value="none">None</option><option value="default">Provider default</option><option value="minimal">Minimal</option><option value="low">Low</option><option value="medium">Medium</option><option value="high">High</option><option value="xhigh">Extra high</option></select></label></div>
    <textarea id="prompt" placeholder="Message your AI..." rows="2"></textarea>
    <div class="composer-bottom"><span class="hint" id="effortHint">Enter to send · Shift + Enter for a new line</span><button class="send" id="sendBtn">Send ↑</button></div>
   </div></div>
@@ -253,6 +253,11 @@ function syncComposerControls(){
   else if(/^gemini-3[.]?1-pro/.test(modelId))allowed=["low","medium","high"];
   else if(/^gemini-3[.]?(?:8|7)-flash/.test(modelId))allowed=["low","medium","high"];
   else if(/^gemini-3/.test(modelId))allowed=["minimal","low","medium","high"];
+ }else if(provider==="groq"){
+  if(/^(?:qwen\\/)?qwen3[.]8-27b$/i.test(modelId))allowed=["none","default","low","medium","high"];
+  else if(/^qwen\\/qwen3(?:[./-]|$)/i.test(modelId))allowed=["none","default"];
+  else if(/^openai\\/gpt-oss-(?:20b|120b)$/i.test(modelId))allowed=["low","medium","high"];
+  else if(/^(?:meta-models\\/)?muse-spark-open$/i.test(modelId))allowed=["low","medium","high","xhigh"];
  }else if(["openai","openrouter","unorouter","custom"].includes(provider)){
   allowed=["minimal","low","medium","high","xhigh"];
  }
@@ -260,7 +265,7 @@ function syncComposerControls(){
  [...effort.options].forEach(o=>{o.hidden=!allowed.includes(o.value);o.disabled=!allowed.includes(o.value);});
  if(allowed.length&&!allowed.includes(effort.value)){
   const modelDefault=/^gemini-3[.]?(?:5-flash-lite|1-flash-lite)/.test(modelId)?"minimal":/^gemini-3[.]?(?:8|6)-flash/.test(modelId)?"medium":"high";
-  effort.value=allowed.includes(modelDefault)?modelDefault:(allowed.includes("medium")?"medium":"high");
+  effort.value=allowed.includes(modelDefault)?modelDefault:allowed.includes("default")?"default":allowed.includes("medium")?"medium":allowed.includes("high")?"high":allowed[0];
   state.modelEffort=effort.value;persist();
  }
  effort.disabled=!allowed.length;
