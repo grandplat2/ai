@@ -6,7 +6,7 @@ module.exports = async (req, res) => {
     const body = req.body || {};
     const cfg = getConfig(body);
     const model = String(body.model || '').trim();
-    const allowedEfforts = ['none', 'default', 'minimal', 'low', 'medium', 'high', 'xhigh'];
+    const allowedEfforts = ['none', 'default', 'minimal', 'low', 'medium', 'high', 'xhigh', 'max'];
     const effort = allowedEfforts.includes(String(body.reasoningEffort || '').toLowerCase()) ? String(body.reasoningEffort).toLowerCase() : 'high';
     const messages = Array.isArray(body.messages) ? body.messages : [];
     if (!model) throw new Error('Select a model before sending a message.');
