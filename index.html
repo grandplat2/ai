@@ -245,7 +245,10 @@ function syncComposerControls(){
  $("composerModel").textContent=model?"Model: "+model:"No model selected";
  $("composerModel").title=model?model:"No model selected";
  const provider=ai?.provider||parsed.provider;
- const supportsEffort=(provider==="gemini"&&/^gemini-[34](?:[.-]|$)/i.test(parsed.model||""))||["openai","openrouter","unorouter","custom"].includes(provider);
+ const isGeminiThinkingModel=provider==="gemini"&&/^gemini-[34](?:[.-]|$)/i.test(parsed.model||"");
+ const supportsEffort=isGeminiThinkingModel||["openai","openrouter","unorouter","custom"].includes(provider);
+ [...$("modelEffort").options].forEach(o=>{o.hidden=isGeminiThinkingModel&&o.value==="xhigh";});
+ if(isGeminiThinkingModel&&$("modelEffort").value==="xhigh")$("modelEffort").value=state.modelEffort="high";
  $("modelEffort").disabled=!supportsEffort;
  $("modelEffort").title=supportsEffort?"Applies to models that support reasoning effort.":"This provider or model does not expose an effort control.";
  $("effortHint").textContent=supportsEffort?"Enter to send · Shift + Enter for a new line":"Effort control unavailable for this provider or model.";
