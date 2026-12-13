@@ -19,7 +19,7 @@ button,input,textarea,select{font:inherit}button{cursor:pointer;color:inherit}.a
 .messages{flex:1;overflow:auto;padding:30px 20px 20px}.message-wrap{max-width:850px;margin:0 auto 24px;display:flex;gap:12px;align-items:flex-start}.avatar{width:31px;height:31px;flex:none;border-radius:10px;background:var(--panel2);display:grid;place-items:center;color:#c5bbff;font-size:13px;font-weight:700}.message-wrap.user .avatar{background:#35405a;color:white}.message-content{min-width:0;flex:1}.message-role{font-size:12px;color:var(--muted);margin:2px 0 6px}.message-text{white-space:pre-wrap;overflow-wrap:anywhere}.message-text code{background:#252938;padding:2px 5px;border-radius:4px}.message-text pre{white-space:pre-wrap;background:#0d0f15;border:1px solid var(--line);border-radius:9px;padding:12px;overflow:auto}.message-error{color:#ff9ca5}.welcome{max-width:720px;margin:9vh auto 0;text-align:center;padding:20px}.welcome h2{font-size:32px;letter-spacing:-1px;margin:10px 0}.welcome p{color:var(--muted);margin:0 0 24px}.suggestions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;text-align:left}.suggestion{background:var(--panel);border:1px solid var(--line);padding:14px;border-radius:12px;color:var(--muted);text-align:left}.suggestion:hover{border-color:var(--accent);color:var(--text)}
 .composer-area{padding:12px 20px 20px}.composer{max-width:850px;margin:auto;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:12px;box-shadow:0 8px 35px #0003}.composer-controls{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:1px 4px 8px}.composer-model{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#d7d9e2;font-size:12px}.effort-control{display:flex;align-items:center;gap:7px;color:var(--muted);font-size:12px;white-space:nowrap}.effort-select{background:var(--panel2);border:1px solid var(--line);border-radius:8px;color:var(--text);padding:5px 8px;font-size:12px}.effort-select:disabled{opacity:.55;cursor:not-allowed}.composer textarea{width:100%;resize:none;min-height:54px;max-height:200px;background:transparent;border:0;outline:0;color:var(--text);padding:7px}.composer-bottom{display:flex;align-items:center;justify-content:space-between;padding:4px 3px 0}.hint{font-size:11px;color:var(--muted)}.send{background:var(--accent2);border-color:var(--accent2);padding:8px 15px;font-weight:650}.send:disabled{opacity:.45;cursor:not-allowed}
 .overlay{position:fixed;inset:0;background:#0009;display:none;align-items:center;justify-content:center;padding:18px;z-index:5}.overlay.open{display:flex}.modal{width:min(650px,100%);max-height:90vh;overflow:auto;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:22px;box-shadow:0 20px 70px #0008}.modal-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:15px}.modal h2{font-size:19px;margin:0}.close{background:transparent;border:0;color:var(--muted);font-size:23px}.field{display:grid;gap:6px;margin:13px 0}.field label{font-size:13px;color:#d7d9e2}.field input,.field select,.field textarea{width:100%;background:#10131b;color:var(--text);border:1px solid var(--line);border-radius:8px;padding:10px;outline:none}.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--accent)}.model-search:focus,.model-tools input:focus{border-color:var(--accent);outline:none}.model-tools{display:flex;gap:8px;align-items:center}.model-tools select{flex:1;min-width:0}.model-tools button{white-space:nowrap}.model-status{font-size:12px;color:var(--muted);min-height:18px}.field .optional{color:var(--muted);font-weight:400}.field small,.note{font-size:12px;color:var(--muted)}.provider-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.modal-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:18px}.notice{background:#302a1b;border:1px solid #66542c;color:#f0d99d;padding:11px;border-radius:9px;font-size:12px;margin:12px 0}.empty{color:var(--muted);text-align:center;padding:30px}
-@media(max-width:720px){.app{grid-template-columns:1fr}.sidebar{display:none}.topbar{padding:0 12px}.messages{padding:20px 12px}.composer-area{padding:10px}.topbar h1{display:none}.model-picker{width:min(360px,calc(100vw - 150px));grid-template-columns:minmax(100px,1fr) minmax(90px,115px);gap:5px}.model-search,.model-sort{padding:7px}.topbar{padding:7px 12px}.top-left{gap:8px}.welcome{margin-top:5vh}.welcome h2{font-size:26px}.suggestions{grid-template-columns:1fr}.provider-grid{grid-template-columns:1fr}}
+@media(max-width:720px){.app{grid-template-columns:1fr}.sidebar{display:none}.topbar{padding:0 12px}.messages{padding:20px 12px}.composer-area{padding:10px}.topbar h1{display:none}.model-picker{width:min(360px,calc(100vw - 150px));grid-template-columns:minmax(100px,1fr) minmax(90px,115px);gap:5px}.model-search,.model-sort{padding:7px}.topbar{padding:7px 12px}.top-left{gap:8px}.welcome{margin-top:5vh}.welcome h2{font-size:26px}.suggestions{grid-template-columns:1fr}.provider-grid{grid-template-columns:1fr}.composer-controls{align-items:flex-start;flex-direction:column}.effort-control{width:100%;justify-content:space-between}}
 </style>
 </head>
 <body>
@@ -244,14 +244,27 @@ function syncComposerControls(){
  const model=option&&!option.disabled?option.textContent:"";
  $("composerModel").textContent=model?"Model: "+model:"No model selected";
  $("composerModel").title=model?model:"No model selected";
- const provider=ai?.provider||parsed.provider;
- const isGeminiThinkingModel=provider==="gemini"&&/^gemini-[34](?:[.-]|$)/i.test(parsed.model||"");
- const supportsEffort=isGeminiThinkingModel||["openai","openrouter","unorouter","custom"].includes(provider);
- [...$("modelEffort").options].forEach(o=>{o.hidden=isGeminiThinkingModel&&o.value==="xhigh";});
- if(isGeminiThinkingModel&&$("modelEffort").value==="xhigh")$("modelEffort").value=state.modelEffort="high";
- $("modelEffort").disabled=!supportsEffort;
- $("modelEffort").title=supportsEffort?"Applies to models that support reasoning effort.":"This provider or model does not expose an effort control.";
- $("effortHint").textContent=supportsEffort?"Enter to send · Shift + Enter for a new line":"Effort control unavailable for this provider or model.";
+ const provider=ai?.provider||parsed.provider,modelId=(parsed.model||"").toLowerCase();
+ let allowed=[];
+ if(provider==="gemini"){
+  if(/^gemini-4-(?:hydrogen|neon)/.test(modelId))allowed=["low","medium","high","xhigh"];
+  else if(/^gemini-4-/.test(modelId))allowed=["low","medium","high"];
+  else if(/^gemini-robotics-er-2/.test(modelId))allowed=["minimal","low","medium","high"];
+  else if(/^gemini-3[.]?(?:8|7)-flash/.test(modelId))allowed=["low","medium","high"];
+  else if(/^gemini-3/.test(modelId))allowed=["minimal","low","medium","high"];
+ }else if(["openai","openrouter","unorouter","custom"].includes(provider)){
+  allowed=["minimal","low","medium","high","xhigh"];
+ }
+ const effort=$("modelEffort");
+ [...effort.options].forEach(o=>{o.hidden=!allowed.includes(o.value);o.disabled=!allowed.includes(o.value);});
+ if(allowed.length&&!allowed.includes(effort.value)){
+  const modelDefault=/gemini-3[.]?(?:5-flash-lite|1-flash-lite)/.test(modelId)?"minimal":/^gemini-3[.]?(?:8|6)-flash/.test(modelId)?"medium":"high";
+  effort.value=allowed.includes(modelDefault)?modelDefault:(allowed.includes("medium")?"medium":"high");
+  state.modelEffort=effort.value;persist();
+ }
+ effort.disabled=!allowed.length;
+ effort.title=allowed.length?"Sets reasoning effort for models that support it.":"This provider or model does not expose an effort control.";
+ $("effortHint").textContent=allowed.length?"Enter to send · Shift + Enter for a new line":"Effort control unavailable for this provider or model.";
 }
 function renderModelResults(){
  const select=$("modelSelect"),results=$("modelResults"),query=$("modelSearch").value.trim().toLowerCase();
