@@ -22,7 +22,7 @@ module.exports = async (req, res) => {
       const url = new URL(`${cfg.endpoint}/v1beta/models/${encodeURIComponent(model)}:generateContent`);
       url.searchParams.set('key', cfg.key);
       const generationConfig = { maxOutputTokens: 4096 };
-      if (/^gemini-[34](?:[.-]|$)/i.test(model)) generationConfig.thinkingConfig = { thinkingLevel: effort.toUpperCase() };
+      if (/^gemini-(?:[34](?:[.-]|$)|robotics-er-2)/i.test(model)) generationConfig.thinkingConfig = { thinkingLevel: effort.toUpperCase() };
       const payload = { contents, generationConfig };
       if (system) payload.systemInstruction = { parts: [{ text: system }] };
       response = await upstream(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
