@@ -206,7 +206,30 @@ const AA_INDEX_SCORES=[
  {match:/gemini[-_ ]?3[.]?5[-_ ]?flash[-_ ]?lite/i,efforts:{default:12}},
  {match:/gemini[-_ ]?3[.]?1[-_ ]?flash[-_ ]?lite/i,efforts:{default:6}},
  {match:/gemma[-_ ]?4[-_ ]?26b/i,efforts:{default:4}},
- {match:/gemma[-_ ]?4[-_ ]?31b/i,efforts:{default:4}}
+ {match:/gemma[-_ ]?4[-_ ]?31b/i,efforts:{default:4}},
+ {match:/tencent[-_ ]?hy4[-_ ]?flash/i,efforts:{default:24}},
+ {match:/tencent[-_ ]?hy4(?![-_ ]?flash)/i,efforts:{default:35}},
+ {match:/kimi[-_ ]?k3[.]?1[-_ ]?pro/i,efforts:{default:47}},
+ {match:/minimax[-_ ]?m3[.]?1[-_ ]?flash/i,efforts:{default:29}},
+ {match:/muse[-_ ]?spark/i,efforts:{default:25}},
+ {match:/nemotron[-_ ]?3[.]?5[-_ ]?super[-_ ]?vl/i,efforts:{default:14}},
+ {match:/muse[-_ ]?wonder[-_ ]?full/i,efforts:{default:50}},
+ {match:/mimo[-_ ]?v2[.]?6[-_ ]?flash/i,efforts:{default:27}},
+ {match:/mimo[-_ ]?v2[.]?6[-_ ]?pro/i,efforts:{default:30}},
+ {match:/k2[-_ ]?horizon[-_ ]?0[.]?9b/i,efforts:{default:3}},
+ {match:/k2[-_ ]?horizon[-_ ]?3[.]?7b/i,efforts:{default:8}},
+ {match:/k2[-_ ]?horizon[-_ ]?32b/i,efforts:{default:14}},
+ {match:/k2[-_ ]?horizon[-_ ]?375b/i,efforts:{default:18}},
+ {match:/k2[-_ ]?horizon[-_ ]?7b/i,efforts:{default:11}},
+ {match:/apodex[-_ ]?1[.]?1/i,efforts:{default:14}},
+ {match:/nemotron[-_ ]?3[.]?5[-_ ]?lightning/i,efforts:{default:6}},
+ {match:/muse[-_ ]?glimmer/i,efforts:{default:6}},
+ {match:/glm[-_ ]?5[.]?3[-_ ]?flash/i,efforts:{default:28}},
+ {match:/qwen[-_ ]?3[.]?8[-_ ]?flash[-_ ]?next/i,efforts:{default:28}},
+ {match:/qwen4[-_ ]?max/i,efforts:{default:43}},
+ {match:/north[-_ ]?mini[-_ ]?code/i,efforts:{default:3}},
+ {match:/command[-_ ]?a/i,efforts:{default:6}},
+ {match:/solar[-_ ]?pro[-_ ]?4/i,efforts:{default:14}}
 ];
 function artificialAnalysisScore(entry,effort){
  const identity=entry.id+" "+entry.label;
