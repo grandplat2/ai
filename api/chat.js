@@ -45,7 +45,7 @@ module.exports = async (req, res) => {
     }
 
     const payload = { model, messages, temperature: Number.isFinite(Number(body.temperature)) ? Number(body.temperature) : 0.7 };
-    if (['openai', 'openrouter', 'unorouter'].includes(cfg.provider)) payload.reasoning_effort = effort;
+    if (['openai', 'unorouter'].includes(cfg.provider)) payload.reasoning_effort = effort;
     if (cfg.provider === 'groq') {
       let groqEfforts = [];
       if (/^(?:qwen\/)?qwen3[.]8-27b$/i.test(model)) groqEfforts = ['none', 'default', 'low', 'medium', 'high'];
