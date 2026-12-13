@@ -43,17 +43,7 @@ module.exports = async (req, res) => {
         }
         pageToken = data.nextPageToken || '';
       } while (pageToken);
-    } else if (cfg.kind === 'anthropic') {
-      let afterId = '';
-      do {
-        const url = new URL(cfg.endpoint + '/v1/models');
-        url.searchParams.set('limit', '100');
-        if (afterId) url.searchParams.set('after_id', afterId);
-        const data = await readJson(await upstream(url, { headers: { 'x-api-key': cfg.key, 'anthropic-version': '2023-06-01' } }));
-        for (const m of data.data || []) if (isFreeTierModel(cfg.provider, m.id)) models.push({ id: m.id, label: m.display_name || m.id, freeTier: true });
-        afterId = data.has_more ? (data.last_id || '') : '';
-        if (data.has_more && !afterId) break;
-      } while (afterId);
+
     } else {
       const headers = { Authorization: 'Bearer ' + cfg.key };
       const data = await readJson(await upstream(cfg.endpoint + '/models', { headers }));
