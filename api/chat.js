@@ -58,6 +58,11 @@ module.exports = async (req, res) => {
       const nimModel = model.toLowerCase();
       if (nimModel.includes('nemotron-3.5-super-vl-120b-a12b') && ['none', 'low', 'high'].includes(effort)) payload.reasoning_effort = effort;
       else if (nimModel.includes('nemotron-3-ultra-550b-a55b') && ['none', 'medium', 'high'].includes(effort)) payload.reasoning_effort = effort;
+      else if (nimModel.includes('kimi-k3.1-pro') && ['low', 'high', 'max'].includes(effort)) payload.reasoning_effort = effort;
+      else if (nimModel.includes('glm-5.3-flash') && ['low', 'high', 'max'].includes(effort)) payload.reasoning_effort = effort;
+      else if (nimModel.includes('minimax-m3.1-flash') && ['low', 'medium', 'high', 'xhigh', 'max'].includes(effort)) payload.reasoning_effort = effort;
+      else if (nimModel.includes('thinkingmachines/inkling-2-') && ['none', 'minimal', 'low', 'medium', 'high', 'xhigh', 'max'].includes(effort)) payload.reasoning_effort = effort;
+      else if (nimModel.includes('mistral-large-4-1t-a52b') && ['low', 'medium', 'high'].includes(effort)) payload.reasoning_effort = effort;
       else if ((nimModel.includes('gemma-4-26b-a4b-it') || nimModel.includes('gemma-4-31b-it')) && ['none', 'high'].includes(effort)) payload.chat_template_kwargs = { enable_thinking: effort !== 'none' };
     }
     response = await upstream(cfg.endpoint + '/chat/completions', {
