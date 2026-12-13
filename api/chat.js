@@ -31,21 +31,8 @@ module.exports = async (req, res) => {
       return json(res, 200, { text: text || '(No text response)' });
     }
 
-    if (cfg.kind === 'anthropic') {
-      const system = messages.filter(m => m.role === 'system').map(m => String(m.content || '')).join('\n');
-      const msgs = messages.filter(m => m.role !== 'system').map(m => ({ role: m.role, content: String(m.content || '') }));
-      response = await upstream(cfg.endpoint + '/v1/messages', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', 'x-api-key': cfg.key, 'anthropic-version': '2023-06-01' },
-        body: JSON.stringify({ model, max_tokens: 4096, system, messages: msgs })
-      });
-      const data = await readJson(response);
-      const text = (data.content || []).filter(x => x.type === 'text').map(x => x.text).join('\n');
-      return json(res, 200, { text: text || '(No text response)' });
-    }
-
     const payload = { model, messages, temperature: Number.isFinite(Number(body.temperature)) ? Number(body.temperature) : 0.7 };
-    if (['openai', 'unorouter'].includes(cfg.provider)) payload.reasoning_effort = effort;
+    if (['unorouter'].includes(cfg.provider)) payload.reasoning_effort = effort;
     if (cfg.provider === 'groq') {
       let groqEfforts = [];
       if (/^(?:qwen\/)?qwen3[.]8-27b$/i.test(model)) groqEfforts = ['none', 'default', 'low', 'medium', 'high'];
