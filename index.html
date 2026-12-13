@@ -85,8 +85,6 @@ button,input,textarea,select{font:inherit}button{cursor:pointer;color:inherit}.a
   <select id="aiType" hidden aria-hidden="true"><option value="openai">OpenAI-compatible API</option><option value="anthropic">Anthropic Messages API</option><option value="gemini">Google Gemini API</option></select>
   <div class="field"><label for="aiProvider">Provider</label><select id="aiProvider">
    <option value="openai">OpenAI</option><option value="anthropic">Anthropic</option><option value="gemini">Gemini AI Studio</option>
-   <option value="openrouter">OpenRouter</option><option value="groq">GroqCloud</option><option value="nvidia">NVIDIA NIM</option>
-   <option value="aiml">AI/ML API</option><option value="unorouter">UnoRouter</option><option value="custom">Other OpenAI-compatible provider</option>
   </select><small>Choosing a provider fills in its API endpoint automatically. You can change it below.</small></div>
   <div class="field"><label for="aiKey">API key</label><input id="aiKey" type="password" autocomplete="off" placeholder="Paste your API key"></div>
   <div class="field" id="aiEndpointField"><label for="aiEndpoint">API base URL</label><input id="aiEndpoint" placeholder="https://api.example.com/v1"><small>Usually filled automatically for the selected provider.</small></div>
@@ -120,9 +118,7 @@ const providers = {
  anthropic:{label:"Anthropic",keyLabel:"Anthropic API key",placeholder:"sk-ant-...",model:"claude-3-5-haiku-latest",kind:"anthropic"},
  gemini:{label:"Gemini AI Studio",keyLabel:"Gemini AI Studio API key",placeholder:"AIza...",model:"gemini-2.0-flash",kind:"gemini"},
  groq:{label:"GroqCloud",keyLabel:"GroqCloud API key",placeholder:"gsk_...",model:"llama-3.3-70b-versatile",kind:"openai",base:"https://api.groq.com/openai/v1"},
- openrouter:{label:"OpenRouter",keyLabel:"OpenRouter API key",placeholder:"sk-or-...",model:"openai/gpt-4o-mini",kind:"openai",base:"https://openrouter.ai/api/v1"},
  nvidia:{label:"NVIDIA NIM",keyLabel:"NVIDIA NIM API key",placeholder:"nvapi-...",model:"meta/llama-3.3-70b-instruct",kind:"openai",base:"https://integrate.api.nvidia.com/v1"},
- aiml:{label:"AI/ML API",keyLabel:"AI/ML API key",placeholder:"Paste your AI/ML API key",model:"gpt-4o-mini",kind:"openai",base:"https://api.aimlapi.com/v1"},
  unorouter:{label:"UnoRouter",keyLabel:"UnoRouter API key",placeholder:"Paste your UnoRouter API key",model:"",kind:"openai",base:"https://api.unorouter.com/v1"}
 };
 let state = loadState();
@@ -192,7 +188,7 @@ function renderMessages(){
 }
 function isFreeTierModel(providerId,modelId){
  const provider=String(providerId||"").toLowerCase(),id=String(modelId||"").toLowerCase();
- if(provider==="openrouter"||provider==="unorouter")return id==="openrouter/free"||id.endsWith(":free");
+ if(provider==="unorouter")return id.endsWith(":free");
  if(provider==="gemini"){
   const freePrefixes=["gemini-2.5-flash","gemini-3-flash","gemini-3.1-flash-lite","gemini-3.5-flash","gemini-3.6-flash","gemini-3.8-flash","gemini-4-hydrogen","gemini-robotics-er-2","gemma-4"];
   return !id.includes("-image")&&freePrefixes.some(prefix=>id===prefix||id.startsWith(prefix+"-"));
@@ -267,7 +263,7 @@ function syncComposerControls(){
   else if(modelId.includes("thinkingmachines/inkling-2-"))allowed=["none","minimal","low","medium","high","xhigh","max"];
   else if(modelId.includes("mistral-large-4-1t-a52b"))allowed=["low","medium","high"];
   else if(modelId.includes("gemma-4-26b-a4b-it")||modelId.includes("gemma-4-31b-it"))allowed=["none","high"];
- }else if(["openai","openrouter","unorouter","custom"].includes(provider)){
+ }else if(["openai","unorouter","custom"].includes(provider)){
   allowed=["minimal","low","medium","high","xhigh"];
  }
  const effort=$("modelEffort"),gemmaToggle=provider==="nvidia"&&(modelId.includes("gemma-4-26b-a4b-it")||modelId.includes("gemma-4-31b-it"));
@@ -363,11 +359,9 @@ const providerPresets={
  openai:{kind:"openai",endpoint:"https://api.openai.com/v1",model:"gpt-4o-mini"},
  anthropic:{kind:"anthropic",endpoint:"https://api.anthropic.com",model:""},
  gemini:{kind:"gemini",endpoint:"https://generativelanguage.googleapis.com",model:""},
- openrouter:{kind:"openai",endpoint:"https://openrouter.ai/api/v1",model:""},
  unorouter:{kind:"openai",endpoint:"https://api.unorouter.com/v1",model:""},
  groq:{kind:"openai",endpoint:"https://api.groq.com/openai/v1",model:""},
  nvidia:{kind:"openai",endpoint:"https://integrate.api.nvidia.com/v1",model:""},
- aiml:{kind:"openai",endpoint:"https://api.aimlapi.com/v1",model:""},
  custom:{kind:"openai",endpoint:"",model:""}
 };
 function applyProviderPreset(provider){
