@@ -3,8 +3,7 @@ const { json, assertMethod, getConfig, upstream, readJson } = require('./_provid
 function isFreeTierModel(provider, model) {
   const id = String(model || '').toLowerCase();
   switch (String(provider || '').toLowerCase()) {
-    case 'openrouter':
-    case 'unorouter': return id === 'openrouter/free' || id.endsWith(':free');
+    case 'unorouter': return id.endsWith(':free');
     case 'gemini': {
       const freePrefixes = [
         'gemini-2.5-flash',
@@ -57,13 +56,11 @@ module.exports = async (req, res) => {
       } while (afterId);
     } else {
       const headers = { Authorization: 'Bearer ' + cfg.key };
-      if (cfg.provider === 'openrouter') { headers['HTTP-Referer'] = 'https://vercel.app'; headers['X-Title'] = 'AI Chat Desk'; }
       const data = await readJson(await upstream(cfg.endpoint + '/models', { headers }));
       for (const m of (data.data || data.models || [])) {
         const id = m.id || m.name;
         if (id && isFreeTierModel(cfg.provider, id)) models.push({ id, label: m.name && m.name !== id ? m.name + ' (' + id + ')' : id, freeTier: true });
       }
-      if (cfg.provider === 'openrouter' && !models.some(m => m.id === 'openrouter/free')) models.push({ id: 'openrouter/free', label: 'Free model router (openrouter/free)', freeTier: true });
     }
     const unique = [...new Map(models.filter(m => m.id).map(m => [m.id, m])).values()].sort((a, b) => a.label.localeCompare(b.label));
     json(res, 200, { models: unique, count: unique.length, tier: 'free' });
