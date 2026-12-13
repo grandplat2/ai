@@ -3,6 +3,7 @@ const PROVIDERS = {
   groq: { kind: 'openai', base: 'https://api.groq.com/openai/v1' },
   groqcloud: { kind: 'openai', base: 'https://api.groq.com/openai/v1' },
   openrouter: { kind: 'openai', base: 'https://openrouter.ai/api/v1' },
+  unorouter: { kind: 'openai', base: 'https://api.unorouter.com/v1' },
   nvidia: { kind: 'openai', base: 'https://integrate.api.nvidia.com/v1' },
   nim: { kind: 'openai', base: 'https://integrate.api.nvidia.com/v1' },
   aiml: { kind: 'openai', base: 'https://api.aimlapi.com/v1' },
