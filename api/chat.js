@@ -6,6 +6,8 @@ module.exports = async (req, res) => {
     const body = req.body || {};
     const cfg = getConfig(body);
     const model = String(body.model || '').trim();
+    const allowedEfforts = ['minimal', 'low', 'medium', 'high', 'xhigh'];
+    const effort = allowedEfforts.includes(String(body.reasoningEffort || '').toLowerCase()) ? String(body.reasoningEffort).toLowerCase() : 'high';
     const messages = Array.isArray(body.messages) ? body.messages : [];
     if (!model) throw new Error('Select a model before sending a message.');
     if (!messages.length || messages.length > 100) throw new Error('Message history is empty or too long.');
@@ -19,7 +21,9 @@ module.exports = async (req, res) => {
       }));
       const url = new URL(`${cfg.endpoint}/v1beta/models/${encodeURIComponent(model)}:generateContent`);
       url.searchParams.set('key', cfg.key);
-      const payload = { contents, generationConfig: { maxOutputTokens: 4096 } };
+      const generationConfig = { maxOutputTokens: 4096 };
+      if (/^gemini-[34](?:[.-]|$)/i.test(model)) generationConfig.thinkingConfig = { thinkingLevel: effort.toUpperCase() };
+      const payload = { contents, generationConfig };
       if (system) payload.systemInstruction = { parts: [{ text: system }] };
       response = await upstream(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
       const data = await readJson(response);
@@ -40,10 +44,12 @@ module.exports = async (req, res) => {
       return json(res, 200, { text: text || '(No text response)' });
     }
 
+    const payload = { model, messages, temperature: Number.isFinite(Number(body.temperature)) ? Number(body.temperature) : 0.7 };
+    if (['openai', 'openrouter', 'unorouter'].includes(cfg.provider)) payload.reasoning_effort = effort;
     response = await upstream(cfg.endpoint + '/chat/completions', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${cfg.key}` },
-      body: JSON.stringify({ model, messages, temperature: Number.isFinite(Number(body.temperature)) ? Number(body.temperature) : 0.7 })
+      body: JSON.stringify(payload)
     });
     const data = await readJson(response);
     const content = data.choices?.[0]?.message?.content;
