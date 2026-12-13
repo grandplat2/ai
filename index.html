@@ -258,11 +258,17 @@ function syncComposerControls(){
   else if(/^qwen\/qwen3(?:[./-]|$)/i.test(modelId))allowed=["none","default"];
   else if(/^openai\/gpt-oss-(?:20b|120b)$/i.test(modelId))allowed=["low","medium","high"];
   else if(/^(?:meta-models\/)?muse-spark-open$/i.test(modelId))allowed=["low","medium","high","xhigh"];
+ }else if(provider==="nvidia"){
+  if(modelId.includes("nemotron-3.5-super-vl-120b-a12b"))allowed=["none","low","high"];
+  else if(modelId.includes("nemotron-3-ultra-550b-a55b"))allowed=["none","medium","high"];
+  else if(modelId.includes("gemma-4-26b-a4b-it")||modelId.includes("gemma-4-31b-it"))allowed=["none","high"];
  }else if(["openai","openrouter","unorouter","custom"].includes(provider)){
   allowed=["minimal","low","medium","high","xhigh"];
  }
- const effort=$("modelEffort");
+ const effort=$("modelEffort"),gemmaToggle=provider==="nvidia"&&(modelId.includes("gemma-4-26b-a4b-it")||modelId.includes("gemma-4-31b-it"));
  [...effort.options].forEach(o=>{o.hidden=!allowed.includes(o.value);o.disabled=!allowed.includes(o.value);});
+ const noneOption=effort.querySelector('option[value="none"]'),highOption=effort.querySelector('option[value="high"]');
+ noneOption.textContent=gemmaToggle?"Off":"None";highOption.textContent=gemmaToggle?"On":"High";
  if(allowed.length&&!allowed.includes(effort.value)){
   const modelDefault=/^gemini-3[.]?(?:5-flash-lite|1-flash-lite)/.test(modelId)?"minimal":/^gemini-3[.]?(?:8|6)-flash/.test(modelId)?"medium":"high";
   effort.value=allowed.includes(modelDefault)?modelDefault:allowed.includes("default")?"default":allowed.includes("medium")?"medium":allowed.includes("high")?"high":allowed[0];
