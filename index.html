@@ -269,9 +269,11 @@ function syncComposerControls(){
 }
 function renderModelResults(){
  const select=$("modelSelect"),results=$("modelResults"),query=$("modelSearch").value.trim().toLowerCase();
- const sort=$("modelSort").value||"provider",effort=$("modelEffort").value||"high";
+ const sort=$("modelSort").value||"provider";
  const picker=$("modelPicker");
  picker.classList.toggle("has-query",!!query);
+ syncComposerControls();
+ const effort=$("modelEffort").value||"high";
  const entries=[...select.options].filter(o=>!o.disabled).map((option,index)=>{
   const parsed=parseSelection(option.value);
   if(!parsed.model)return null;
