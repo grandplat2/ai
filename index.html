@@ -85,6 +85,8 @@ button,input,textarea,select{font:inherit}button{cursor:pointer;color:inherit}.a
   <select id="aiType" hidden aria-hidden="true"><option value="openai">OpenAI-compatible API</option><option value="anthropic">Anthropic Messages API</option><option value="gemini">Google Gemini API</option></select>
   <div class="field"><label for="aiProvider">Provider</label><select id="aiProvider">
    <option value="openai">OpenAI</option><option value="anthropic">Anthropic</option><option value="gemini">Gemini AI Studio</option>
+   <option value="groq">GroqCloud</option><option value="nvidia">NVIDIA NIM</option>
+   <option value="unorouter">UnoRouter</option><option value="custom">Other OpenAI-compatible provider</option>
   </select><small>Choosing a provider fills in its API endpoint automatically. You can change it below.</small></div>
   <div class="field"><label for="aiKey">API key</label><input id="aiKey" type="password" autocomplete="off" placeholder="Paste your API key"></div>
   <div class="field" id="aiEndpointField"><label for="aiEndpoint">API base URL</label><input id="aiEndpoint" placeholder="https://api.example.com/v1"><small>Usually filled automatically for the selected provider.</small></div>
