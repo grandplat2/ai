@@ -6,7 +6,7 @@ const PROVIDERS = {
   nim: { kind: 'openai', base: 'https://integrate.api.nvidia.com/v1' },
   gemini: { kind: 'gemini', base: 'https://generativelanguage.googleapis.com' },
   'gemini ai studio': { kind: 'gemini', base: 'https://generativelanguage.googleapis.com' },
-undefined  custom: { kind: 'openai', base: '' }
+  custom: { kind: 'openai', base: '' }
 };
 
 function json(res, status, body) {
