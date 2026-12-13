@@ -254,10 +254,10 @@ function syncComposerControls(){
   else if(/^gemini-3[.]?(?:8|7)-flash/.test(modelId))allowed=["low","medium","high"];
   else if(/^gemini-3/.test(modelId))allowed=["minimal","low","medium","high"];
  }else if(provider==="groq"){
-  if(/^(?:qwen\\/)?qwen3[.]8-27b$/i.test(modelId))allowed=["none","default","low","medium","high"];
-  else if(/^qwen\\/qwen3(?:[./-]|$)/i.test(modelId))allowed=["none","default"];
-  else if(/^openai\\/gpt-oss-(?:20b|120b)$/i.test(modelId))allowed=["low","medium","high"];
-  else if(/^(?:meta-models\\/)?muse-spark-open$/i.test(modelId))allowed=["low","medium","high","xhigh"];
+  if(/^(?:qwen\/)?qwen3[.]8-27b$/i.test(modelId))allowed=["none","default","low","medium","high"];
+  else if(/^qwen\/qwen3(?:[./-]|$)/i.test(modelId))allowed=["none","default"];
+  else if(/^openai\/gpt-oss-(?:20b|120b)$/i.test(modelId))allowed=["low","medium","high"];
+  else if(/^(?:meta-models\/)?muse-spark-open$/i.test(modelId))allowed=["low","medium","high","xhigh"];
  }else if(["openai","openrouter","unorouter","custom"].includes(provider)){
   allowed=["minimal","low","medium","high","xhigh"];
  }
