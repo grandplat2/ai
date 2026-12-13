@@ -6,7 +6,7 @@ module.exports = async (req, res) => {
     const body = req.body || {};
     const cfg = getConfig(body);
     const model = String(body.model || '').trim();
-    const allowedEfforts = ['minimal', 'low', 'medium', 'high', 'xhigh'];
+    const allowedEfforts = ['none', 'default', 'minimal', 'low', 'medium', 'high', 'xhigh'];
     const effort = allowedEfforts.includes(String(body.reasoningEffort || '').toLowerCase()) ? String(body.reasoningEffort).toLowerCase() : 'high';
     const messages = Array.isArray(body.messages) ? body.messages : [];
     if (!model) throw new Error('Select a model before sending a message.');
@@ -46,6 +46,14 @@ module.exports = async (req, res) => {
 
     const payload = { model, messages, temperature: Number.isFinite(Number(body.temperature)) ? Number(body.temperature) : 0.7 };
     if (['openai', 'openrouter', 'unorouter'].includes(cfg.provider)) payload.reasoning_effort = effort;
+    if (cfg.provider === 'groq') {
+      let groqEfforts = [];
+      if (/^(?:qwen\\/)?qwen3[.]8-27b$/i.test(model)) groqEfforts = ['none', 'default', 'low', 'medium', 'high'];
+      else if (/^qwen\\/qwen3(?:[./-]|$)/i.test(model)) groqEfforts = ['none', 'default'];
+      else if (/^openai\\/gpt-oss-(?:20b|120b)$/i.test(model)) groqEfforts = ['low', 'medium', 'high'];
+      else if (/^(?:meta-models\\/)?muse-spark-open$/i.test(model)) groqEfforts = ['low', 'medium', 'high', 'xhigh'];
+      if (groqEfforts.includes(effort)) payload.reasoning_effort = effort;
+    }
     response = await upstream(cfg.endpoint + '/chat/completions', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${cfg.key}` },
