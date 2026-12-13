@@ -54,6 +54,12 @@ module.exports = async (req, res) => {
       else if (/^(?:meta-models\/)?muse-spark-open$/i.test(model)) groqEfforts = ['low', 'medium', 'high', 'xhigh'];
       if (groqEfforts.includes(effort)) payload.reasoning_effort = effort;
     }
+    if (cfg.provider === 'nvidia') {
+      const nimModel = model.toLowerCase();
+      if (nimModel.includes('nemotron-3.5-super-vl-120b-a12b') && ['none', 'low', 'high'].includes(effort)) payload.reasoning_effort = effort;
+      else if (nimModel.includes('nemotron-3-ultra-550b-a55b') && ['none', 'medium', 'high'].includes(effort)) payload.reasoning_effort = effort;
+      else if ((nimModel.includes('gemma-4-26b-a4b-it') || nimModel.includes('gemma-4-31b-it')) && ['none', 'high'].includes(effort)) payload.chat_template_kwargs = { enable_thinking: effort !== 'none' };
+    }
     response = await upstream(cfg.endpoint + '/chat/completions', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${cfg.key}` },
