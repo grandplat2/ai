@@ -250,6 +250,7 @@ function syncComposerControls(){
   if(/^gemini-4-(?:hydrogen|neon)/.test(modelId))allowed=["low","medium","high","xhigh"];
   else if(/^gemini-4-/.test(modelId))allowed=["low","medium","high"];
   else if(/^gemini-robotics-er-2/.test(modelId))allowed=["minimal","low","medium","high"];
+  else if(/^gemini-3[.]?1-pro/.test(modelId))allowed=["low","medium","high"];
   else if(/^gemini-3[.]?(?:8|7)-flash/.test(modelId))allowed=["low","medium","high"];
   else if(/^gemini-3/.test(modelId))allowed=["minimal","low","medium","high"];
  }else if(["openai","openrouter","unorouter","custom"].includes(provider)){
@@ -258,7 +259,7 @@ function syncComposerControls(){
  const effort=$("modelEffort");
  [...effort.options].forEach(o=>{o.hidden=!allowed.includes(o.value);o.disabled=!allowed.includes(o.value);});
  if(allowed.length&&!allowed.includes(effort.value)){
-  const modelDefault=/gemini-3[.]?(?:5-flash-lite|1-flash-lite)/.test(modelId)?"minimal":/^gemini-3[.]?(?:8|6)-flash/.test(modelId)?"medium":"high";
+  const modelDefault=/^gemini-3[.]?(?:5-flash-lite|1-flash-lite)/.test(modelId)?"minimal":/^gemini-3[.]?(?:8|6)-flash/.test(modelId)?"medium":"high";
   effort.value=allowed.includes(modelDefault)?modelDefault:(allowed.includes("medium")?"medium":"high");
   state.modelEffort=effort.value;persist();
  }
@@ -463,7 +464,9 @@ function settingsOpen(){
   const wrap=document.createElement("div");wrap.className="field";
   const label=document.createElement("label");label.htmlFor="key_"+id;label.textContent=p.keyLabel;
   const input=document.createElement("input");input.id="key_"+id;input.type="password";input.autocomplete="off";input.placeholder=p.placeholder;input.value=state.keys[id]||"";
-  wrap.append(label,input);box.append(wrap);
+  wrap.append(label,input);
+  if(id==="unorouter"){const small=document.createElement("small");small.textContent="OpenAI-compatible API · https://api.unorouter.com/v1 · ";const link=document.createElement("a");link.href="https://unorouter.com/en/token";link.target="_blank";link.rel="noopener noreferrer";link.textContent="Get an API key";small.append(link);wrap.append(small);}
+  box.append(wrap);
  });
  $("customBase").value=state.customBase;$("customModel").value=state.customModel;
  $("settingsOverlay").classList.add("open");
