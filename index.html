@@ -58,7 +58,7 @@ button,input,textarea,select{font:inherit}button{cursor:pointer;color:inherit}.a
    </div>
   </section>
   <div class="composer-area"><div class="composer">
-   <div class="composer-controls"><span class="composer-model" id="composerModel" aria-live="polite">No model selected</span><label class="effort-control" for="modelEffort">Effort <select class="effort-select" id="modelEffort" aria-label="Model reasoning effort"><option value="none">None</option><option value="default">Provider default</option><option value="minimal">Minimal</option><option value="low">Low</option><option value="medium">Medium</option><option value="high">High</option><option value="xhigh">Extra high</option></select></label></div>
+   <div class="composer-controls"><span class="composer-model" id="composerModel" aria-live="polite">No model selected</span><label class="effort-control" for="modelEffort">Effort <select class="effort-select" id="modelEffort" aria-label="Model reasoning effort"><option value="none">None</option><option value="default">Provider default</option><option value="minimal">Minimal</option><option value="low">Low</option><option value="medium">Medium</option><option value="high">High</option><option value="xhigh">Extra high</option><option value="max">Maximum</option></select></label></div>
    <textarea id="prompt" placeholder="Message your AI..." rows="2"></textarea>
    <div class="composer-bottom"><span class="hint" id="effortHint">Enter to send · Shift + Enter for a new line</span><button class="send" id="sendBtn">Send ↑</button></div>
   </div></div>
@@ -261,6 +261,11 @@ function syncComposerControls(){
  }else if(provider==="nvidia"){
   if(modelId.includes("nemotron-3.5-super-vl-120b-a12b"))allowed=["none","low","high"];
   else if(modelId.includes("nemotron-3-ultra-550b-a55b"))allowed=["none","medium","high"];
+  else if(modelId.includes("kimi-k3.1-pro"))allowed=["low","high","max"];
+  else if(modelId.includes("glm-5.3-flash"))allowed=["low","high","max"];
+  else if(modelId.includes("minimax-m3.1-flash"))allowed=["low","medium","high","xhigh","max"];
+  else if(modelId.includes("thinkingmachines/inkling-2-"))allowed=["none","minimal","low","medium","high","xhigh","max"];
+  else if(modelId.includes("mistral-large-4-1t-a52b"))allowed=["low","medium","high"];
   else if(modelId.includes("gemma-4-26b-a4b-it")||modelId.includes("gemma-4-31b-it"))allowed=["none","high"];
  }else if(["openai","openrouter","unorouter","custom"].includes(provider)){
   allowed=["minimal","low","medium","high","xhigh"];
