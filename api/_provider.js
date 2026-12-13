@@ -1,5 +1,4 @@
 const PROVIDERS = {
-  openai: { kind: 'openai', base: 'https://api.openai.com/v1' },
   groq: { kind: 'openai', base: 'https://api.groq.com/openai/v1' },
   groqcloud: { kind: 'openai', base: 'https://api.groq.com/openai/v1' },
   unorouter: { kind: 'openai', base: 'https://api.unorouter.com/v1' },
@@ -7,8 +6,7 @@ const PROVIDERS = {
   nim: { kind: 'openai', base: 'https://integrate.api.nvidia.com/v1' },
   gemini: { kind: 'gemini', base: 'https://generativelanguage.googleapis.com' },
   'gemini ai studio': { kind: 'gemini', base: 'https://generativelanguage.googleapis.com' },
-  anthropic: { kind: 'anthropic', base: 'https://api.anthropic.com' },
-  custom: { kind: 'openai', base: '' }
+undefined  custom: { kind: 'openai', base: '' }
 };
 
 function json(res, status, body) {
@@ -27,7 +25,7 @@ function getConfig(body) {
   const key = String(body.key || '').trim();
   const endpoint = String(body.endpoint || preset.base || '').trim().replace(/\/+$/, '');
   if (!key) throw new Error('API key is required.');
-  if (!['openai', 'gemini', 'anthropic'].includes(kind)) throw new Error('Unsupported API format.');
+  if (!['openai', 'gemini'].includes(kind)) throw new Error('Unsupported API format.');
   if (!endpoint) throw new Error('API base URL is required.');
   const url = new URL(endpoint);
   if (url.protocol !== 'https:' || url.username || url.password) throw new Error('API endpoint must be an HTTPS URL without embedded credentials.');
