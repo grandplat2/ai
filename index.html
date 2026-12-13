@@ -82,9 +82,9 @@ button,input,textarea,select{font:inherit}button{cursor:pointer;color:inherit}.a
   <div class="modal-head"><h2 id="aiModalTitle">Add a new AI</h2><button class="close" id="closeAI">×</button></div>
   <p class="note">Create a named AI connection. Its API key, model, and endpoint are saved in this browser. Only models identified as free-tier options are shown.</p>
   <div class="field"><label for="aiName">Display name</label><input id="aiName" placeholder="e.g. My Coding Assistant" maxlength="40"></div>
-  <select id="aiType" hidden aria-hidden="true"><option value="openai">OpenAI-compatible API</option><option value="anthropic">Anthropic Messages API</option><option value="gemini">Google Gemini API</option></select>
+  <select id="aiType" hidden aria-hidden="true"><option value="openai">OpenAI-compatible API</option><option value="gemini">Google Gemini API</option></select>
   <div class="field"><label for="aiProvider">Provider</label><select id="aiProvider">
-   <option value="openai">OpenAI</option><option value="anthropic">Anthropic</option><option value="gemini">Gemini AI Studio</option>
+   <option value="gemini">Gemini AI Studio</option>
    <option value="groq">GroqCloud</option><option value="nvidia">NVIDIA NIM</option>
    <option value="unorouter">UnoRouter</option><option value="custom">Other OpenAI-compatible provider</option>
   </select><small>Choosing a provider fills in its API endpoint automatically. You can change it below.</small></div>
@@ -116,8 +116,6 @@ button,input,textarea,select{font:inherit}button{cursor:pointer;color:inherit}.a
 const $ = id => document.getElementById(id);
 const STORAGE = "aiChatDesk_v1";
 const providers = {
- openai:{label:"OpenAI",keyLabel:"OpenAI API key",placeholder:"sk-...",model:"gpt-4o-mini",kind:"openai"},
- anthropic:{label:"Anthropic",keyLabel:"Anthropic API key",placeholder:"sk-ant-...",model:"claude-3-5-haiku-latest",kind:"anthropic"},
  gemini:{label:"Gemini AI Studio",keyLabel:"Gemini AI Studio API key",placeholder:"AIza...",model:"gemini-2.0-flash",kind:"gemini"},
  groq:{label:"GroqCloud",keyLabel:"GroqCloud API key",placeholder:"gsk_...",model:"llama-3.3-70b-versatile",kind:"openai",base:"https://api.groq.com/openai/v1"},
  nvidia:{label:"NVIDIA NIM",keyLabel:"NVIDIA NIM API key",placeholder:"nvapi-...",model:"meta/llama-3.3-70b-instruct",kind:"openai",base:"https://integrate.api.nvidia.com/v1"},
@@ -130,20 +128,23 @@ let busy = false;
 function loadState(){
  try{
   const parsed=JSON.parse(localStorage.getItem(STORAGE)||"{}");
-  return {keys:parsed.keys||{},providerModels:parsed.providerModels||{},customBase:parsed.customBase||"",customModel:parsed.customModel||"",modelSort:parsed.modelSort||"provider",modelEffort:parsed.modelEffort||"high",ais:Array.isArray(parsed.ais)?parsed.ais:[],chats:Array.isArray(parsed.chats)?parsed.chats:[],activeId:parsed.activeId||null};
+  const keys=parsed.keys||{};delete keys.openai;delete keys.anthropic;
+  const providerModels=parsed.providerModels||{};delete providerModels.openai;delete providerModels.anthropic;
+  const ais=Array.isArray(parsed.ais)?parsed.ais.filter(ai=>!["openai","anthropic"].includes(ai.provider)):[];
+  return {keys,providerModels,customBase:parsed.customBase||"",customModel:parsed.customModel||"",modelSort:parsed.modelSort||"provider",modelEffort:parsed.modelEffort||"high",ais,chats:Array.isArray(parsed.chats)?parsed.chats:[],activeId:parsed.activeId||null};
  }catch(e){return {keys:{},providerModels:{},customBase:"",customModel:"",modelSort:"provider",modelEffort:"high",ais:[],chats:[],activeId:null};}
 }
 function persist(){try{state.activeId=activeId;localStorage.setItem(STORAGE,JSON.stringify(state));}catch(e){alert("Could not save to local storage. Your browser storage may be full or disabled.");}}
 function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,8);}
 function currentChat(){return state.chats.find(c=>c.id===activeId)||null;}
-function selectedModel(){return $("modelSelect").value||"openai";}
+function selectedModel(){return $("modelSelect").value||"gemini";}
 function parseSelection(value){
  const i=value.indexOf("::");
  return i<0?{provider:value,model:""}:{provider:value.slice(0,i),model:decodeURIComponent(value.slice(i+2))};
 }
 function selectionValue(provider,model=""){return model?provider+"::"+encodeURIComponent(model):provider;}
 function selectChatModel(chat){
- const value=selectionValue(chat.provider||"openai",chat.model||"");
+ const value=selectionValue(chat.provider||"gemini",chat.model||"");
  const select=$("modelSelect");
  if([...select.options].some(o=>o.value===value))select.value=value;
  else if([...select.options].some(o=>o.value===chat.provider))select.value=chat.provider;
@@ -265,7 +266,7 @@ function syncComposerControls(){
   else if(modelId.includes("thinkingmachines/inkling-2-"))allowed=["none","minimal","low","medium","high","xhigh","max"];
   else if(modelId.includes("mistral-large-4-1t-a52b"))allowed=["low","medium","high"];
   else if(modelId.includes("gemma-4-26b-a4b-it")||modelId.includes("gemma-4-31b-it"))allowed=["none","high"];
- }else if(["openai","unorouter","custom"].includes(provider)){
+ }else if(["unorouter","custom"].includes(provider)){
   allowed=["minimal","low","medium","high","xhigh"];
  }
  const effort=$("modelEffort"),gemmaToggle=provider==="nvidia"&&(modelId.includes("gemma-4-26b-a4b-it")||modelId.includes("gemma-4-31b-it"));
@@ -358,8 +359,6 @@ function renderAll(){syncComposerControls();renderChatList();renderMessages();up
 function updateStatus(){const n=Object.keys(state.keys).filter(k=>state.keys[k]).length+state.ais.filter(ai=>ai.key).length;$("providerStatus").textContent=n+" provider key"+(n===1?"":"s")+" configured";}
 let editingAIId=null;
 const providerPresets={
- openai:{kind:"openai",endpoint:"https://api.openai.com/v1",model:"gpt-4o-mini"},
- anthropic:{kind:"anthropic",endpoint:"https://api.anthropic.com",model:""},
  gemini:{kind:"gemini",endpoint:"https://generativelanguage.googleapis.com",model:""},
  unorouter:{kind:"openai",endpoint:"https://api.unorouter.com/v1",model:""},
  groq:{kind:"openai",endpoint:"https://api.groq.com/openai/v1",model:""},
@@ -384,7 +383,7 @@ function openAIEditor(id=null){
  $("aiModalTitle").textContent=ai?"Edit AI":"Add a new AI";
  $("saveAI").textContent=ai?"Save changes":"Save AI";
  $("aiName").value=ai?.name||"";
- $("aiProvider").value=ai?.provider||"openai";
+ $("aiProvider").value=ai?.provider||"gemini";
  $("aiType").value=ai?.kind||providerPresets[$("aiProvider").value].kind;
  $("aiEndpoint").value=ai?.endpoint||providerPresets[$("aiProvider").value].endpoint;
  $("aiKey").value=ai?.key||"";
@@ -413,14 +412,14 @@ async function refreshAllModelCatalogs(){
  for(const [id,p] of Object.entries(providers)){
   const key=state.keys[id];if(!key)continue;
   try{
-   const defaultEndpoint=p.kind==="gemini"?"https://generativelanguage.googleapis.com":p.kind==="anthropic"?"https://api.anthropic.com":"https://api.openai.com/v1";
+   const defaultEndpoint=p.kind==="gemini"?"https://generativelanguage.googleapis.com":p.base;
    const models=await discoverModels({provider:id,kind:p.kind,key,endpoint:p.base||defaultEndpoint});
    state.providerModels[id]=models;success++;
   }catch(e){failures.push(p.label+": "+e.message);}
  }
  for(const ai of state.ais){
   if(!ai.key)continue;
-  try{ai.models=await discoverModels({provider:ai.provider||"custom",kind:ai.kind,key:ai.key,endpoint:ai.endpoint||(ai.kind==="anthropic"?"https://api.anthropic.com":ai.kind==="gemini"?"https://generativelanguage.googleapis.com":"")});success++;}
+  try{ai.models=await discoverModels({provider:ai.provider||"custom",kind:ai.kind,key:ai.key,endpoint:ai.endpoint||(ai.kind==="gemini"?"https://generativelanguage.googleapis.com":"")});success++;}
   catch(e){failures.push(ai.name+": "+e.message);}
  }
  persist();renderModels();updateStatus();
@@ -467,7 +466,7 @@ function openManageAIs(){
   const info=document.createElement("div");const name=document.createElement("b");name.textContent=ai.name;const details=document.createElement("div");details.className="note";details.textContent=(ai.model||"No model selected")+" · "+(ai.provider||ai.kind);info.append(name,details);
   const actions=document.createElement("div");actions.style.cssText="display:flex;gap:6px";
   const edit=document.createElement("button");edit.className="secondary";edit.textContent="Edit";edit.addEventListener("click",()=>{ $("manageOverlay").classList.remove("open");openAIEditor(ai.id);});
-  const del=document.createElement("button");del.className="secondary";del.textContent="Delete";del.addEventListener("click",()=>{if(confirm("Delete "+ai.name+"? Existing conversations will remain, but this AI connection will no longer be available.")){state.ais=state.ais.filter(x=>x.id!==ai.id);state.chats.forEach(c=>{if(c.provider===ai.id)c.provider="openai";});persist();renderModels();renderAll();openManageAIs();}});
+  const del=document.createElement("button");del.className="secondary";del.textContent="Delete";del.addEventListener("click",()=>{if(confirm("Delete "+ai.name+"? Existing conversations will remain, but this AI connection will no longer be available.")){state.ais=state.ais.filter(x=>x.id!==ai.id);state.chats.forEach(c=>{if(c.provider===ai.id)c.provider="gemini";});persist();renderModels();renderAll();openManageAIs();}});
   actions.append(edit,del);row.append(info,actions);list.append(row);
  });
  $("manageOverlay").classList.add("open");
@@ -495,7 +494,7 @@ function apiConfig(id){
  const custom=getAI(id);
  if(custom)return {provider:custom.provider||"custom",key:custom.key,endpoint:custom.endpoint,model:custom.model,kind:custom.kind,system:custom.system||"",temperature:Number(custom.temperature??0.7)};
  if(id==="custom")return {provider:"custom",key:state.keys.custom||"",endpoint:state.customBase,model:state.customModel||"",kind:"openai",temperature:0.7};
- const p=providers[id];const endpoint=p.base||(p.kind==="gemini"?"https://generativelanguage.googleapis.com":p.kind==="anthropic"?"https://api.anthropic.com":"https://api.openai.com/v1");return {provider:id,key:state.keys[id]||"",endpoint,model:p.model,kind:p.kind,temperature:0.7};
+ const p=providers[id];const endpoint=p.base||(p.kind==="gemini"?"https://generativelanguage.googleapis.com":"");return {provider:id,key:state.keys[id]||"",endpoint,model:p.model,kind:p.kind,temperature:0.7};
 }
 function toOpenAIMessages(messages){return messages.map(m=>({role:m.role,content:m.content}));}
 async function requestAI(chat){
