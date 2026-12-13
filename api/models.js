@@ -3,7 +3,8 @@ const { json, assertMethod, getConfig, upstream, readJson } = require('./_provid
 function isFreeTierModel(provider, model) {
   const id = String(model || '').toLowerCase();
   switch (String(provider || '').toLowerCase()) {
-    case 'openrouter': return id === 'openrouter/free' || id.endsWith(':free');
+    case 'openrouter':
+    case 'unorouter': return id === 'openrouter/free' || id.endsWith(':free');
     case 'gemini': {
       const freePrefixes = [
         'gemini-2.5-flash',
