@@ -193,7 +193,7 @@ function isFreeTierModel(providerId,modelId){
  const provider=String(providerId||"").toLowerCase(),id=String(modelId||"").toLowerCase();
  if(provider==="unorouter")return id.endsWith(":free");
  if(provider==="gemini"){
-  const freePrefixes=["gemini-2.5-flash","gemini-3-flash","gemini-3.1-flash-lite","gemini-3.5-flash","gemini-3.6-flash","gemini-3.8-flash","gemini-4-hydrogen","gemini-robotics-er-2","gemma-4"];
+  const freePrefixes=["gemini-helium","gemini-2.5-flash","gemini-3-flash","gemini-3.1-flash-lite","gemini-3.5-flash","gemini-3.6-flash","gemini-3.8-flash","gemini-4-hydrogen","gemini-robotics-er-2","gemma-4"];
   return !id.includes("-image")&&freePrefixes.some(prefix=>id===prefix||id.startsWith(prefix+"-"));
  }
  return provider==="groq"||provider==="nvidia";
@@ -201,6 +201,7 @@ function isFreeTierModel(providerId,modelId){
 const AA_INDEX_VERSION="v5.0.2";
 const AA_INDEX_URL="https://artificialanalysis.ai/models/releases?sort=intelligence";
 const AA_INDEX_SCORES=[
+ {match:/gemini[-_ ]?helium/i,efforts:{xhigh:55}},
  {match:/gemini[-_ ]?4[-_ ]?hydrogen/i,efforts:{low:27,medium:41,high:51,xhigh:54}},
  {match:/gemini[-_ ]?3[.]?8[-_ ]?flash/i,efforts:{high:31}},
  {match:/gemini[-_ ]?3[.]?6[-_ ]?flash/i,efforts:{high:34}},
@@ -246,7 +247,8 @@ function syncComposerControls(){
  const provider=ai?.provider||parsed.provider,modelId=(parsed.model||"").toLowerCase();
  let allowed=[];
  if(provider==="gemini"){
-  if(/^gemini-4-(?:hydrogen|neon)/.test(modelId))allowed=["low","medium","high","xhigh"];
+  if(/^gemini-helium(?:-|$)/.test(modelId))allowed=["minimal","low","medium","high","xhigh"];
+  else if(/^gemini-4-(?:hydrogen|neon)/.test(modelId))allowed=["low","medium","high","xhigh"];
   else if(/^gemini-4-/.test(modelId))allowed=["low","medium","high"];
   else if(/^gemini-robotics-er-2/.test(modelId))allowed=["minimal","low","medium","high"];
   else if(/^gemini-3[.]?1-pro/.test(modelId))allowed=["low","medium","high"];
