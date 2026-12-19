@@ -6,6 +6,7 @@ function isFreeTierModel(provider, model) {
     case 'unorouter': return id.endsWith(':free');
     case 'gemini': {
       const freePrefixes = [
+        'gemini-helium',
         'gemini-2.5-flash',
         'gemini-3-flash',
         'gemini-3.1-flash-lite',
